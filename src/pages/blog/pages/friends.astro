@@ -27,15 +27,11 @@ const friends = page.data.friends ?? [];
 			<Header />
 			<main id="main-content" class="friends-page page-content">
 				<header class="friends-header">
-					<p>FRIENDS</p>
 					<h1>友链</h1>
 				</header>
 
 				<section class="exchange" aria-labelledby="exchange-title">
-					<div>
-						<p class="section-label">LINK EXCHANGE</p>
-						<h2 id="exchange-title">互换友链</h2>
-					</div>
+					<h2 id="exchange-title">互换友链</h2>
 					<div class="exchange-copy">
 						<Content />
 					</div>
@@ -71,46 +67,37 @@ const friends = page.data.friends ?? [];
 
 <style>
 	.friends-page {
-		padding-top: clamp(4rem, 8vw, 7rem);
-		padding-bottom: clamp(5rem, 10vw, 9rem);
+		padding-top: clamp(2.5rem, 6vw, 4.5rem);
+		padding-bottom: clamp(4rem, 8vw, 6.5rem);
 	}
 
 	.friends-header {
 		max-width: 48rem;
-		margin-bottom: clamp(4rem, 9vw, 7rem);
-	}
-
-	.friends-header > p:first-child,
-	.section-label {
-		margin: 0 0 1rem;
-		color: var(--accent);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
+		margin-bottom: 2rem;
 	}
 
 	.friends-header h1 {
 		margin: 0;
-		font-family: var(--font-serif);
-		font-size: clamp(2.5rem, 6vw, 4.5rem);
-		font-weight: 600;
-		letter-spacing: -0.04em;
-		line-height: 1.15;
+		color: var(--heading);
+		font-size: clamp(1.65rem, 3vw, 2.15rem);
+		font-weight: 700;
+		letter-spacing: -0.015em;
+		line-height: 1.25;
 	}
 
 	.exchange {
 		display: grid;
-		grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
-		gap: 3rem;
-		padding: 2.5rem 0;
+		grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.4fr);
+		gap: 2rem;
+		padding: 1.75rem 0;
 		border-top: 1px solid var(--line);
 		border-bottom: 1px solid var(--line);
 	}
 
 	.exchange h2 {
 		margin: 0;
-		font-family: var(--font-serif);
-		font-size: 1.65rem;
+		color: var(--heading);
+		font-size: 1.05rem;
 		font-weight: 600;
 	}
 
@@ -136,31 +123,30 @@ const friends = page.data.friends ?? [];
 	}
 
 	.friend-list {
-		margin-top: clamp(4rem, 8vw, 6rem);
+		margin-top: 2.75rem;
 	}
 
 	.comments-divider {
-		margin: 4rem 0 0;
+		margin: 3rem 0 0;
 		border: 0;
 		border-top: 1px solid var(--line);
 	}
 
 	.friends-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 19rem));
-		justify-content: center;
-		gap: 1.5rem;
-		margin-top: 2.5rem;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+		gap: 1rem;
+		margin-top: 1.5rem;
 	}
 
 	.friend {
 		display: grid;
-		grid-template-columns: 72px minmax(0, 1fr) auto;
-		gap: 1.25rem;
+		grid-template-columns: 56px minmax(0, 1fr) auto;
+		gap: 1rem;
 		align-items: center;
-		min-height: 132px;
-		padding: 1.5rem;
-		border-block: 1px solid var(--line);
+		padding: 1rem 1.15rem;
+		border: 1px solid var(--line);
+		border-radius: 6px;
 		color: var(--text);
 		text-decoration: none;
 	}
@@ -174,12 +160,12 @@ const friends = page.data.friends ?? [];
 
 	.friend:hover,
 	.friend:focus-visible {
-		background: var(--accent-soft);
+		border-color: var(--accent);
 	}
 
 	.friend img {
-		width: 72px;
-		height: 72px;
+		width: 56px;
+		height: 56px;
 		border: 1px solid var(--line);
 		border-radius: 50%;
 		object-fit: cover;
@@ -191,8 +177,8 @@ const friends = page.data.friends ?? [];
 	}
 
 	.friend strong {
-		font-family: var(--font-serif);
-		font-size: 1.15rem;
+		color: var(--heading);
+		font-size: 1rem;
 		font-weight: 600;
 	}
 
@@ -215,22 +201,21 @@ const friends = page.data.friends ?? [];
 
 	@media (max-width: 720px) {
 		.friends-page {
-			padding-top: 3.5rem;
+			padding-top: 2rem;
 		}
 
 		.exchange {
 			grid-template-columns: 1fr;
-			gap: 1.5rem;
+			gap: 1rem;
 		}
 
 		.friend {
-			grid-template-columns: 64px minmax(0, 1fr) auto;
-			min-height: 116px;
+			grid-template-columns: 48px minmax(0, 1fr) auto;
 		}
 
 		.friend img {
-			width: 64px;
-			height: 64px;
+			width: 48px;
+			height: 48px;
 		}
 	}
 </style>

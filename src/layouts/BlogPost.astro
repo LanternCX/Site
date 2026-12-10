@@ -37,10 +37,10 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 			<main id="main-content" class="page-content article-page">
 				<article class:list={{ 'duplicate-content-title': duplicateContentTitle }}>
 					<header class="article-header">
-						<p class="article-kicker">{categoryName}</p>
 						<h1>{title}</h1>
 						{description && <p class="article-description">{description}</p>}
 						<p class="article-meta">
+							<span class="article-category">{categoryName}</span>
 							<span>发布于 <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time></span>
 							{updatedDate && <span>更新于 <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time></span>}
 						</p>
@@ -120,10 +120,7 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 
 						<dialog id="article-outline" class="outline-dialog" aria-labelledby="outline-title" data-outline-dialog>
 							<header class="outline-header">
-								<div>
-									<p>阅读路径</p>
-									<h2 id="outline-title">文章目录</h2>
-								</div>
+								<h2 id="outline-title">目录</h2>
 								<form method="dialog">
 									<button type="submit" aria-label="关闭目录">
 										<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
@@ -509,11 +506,11 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
-		max-width: 760px;
-		margin: 4rem 0 0;
-		padding-top: 2rem;
+		max-width: 720px;
+		margin: 3rem 0 0;
+		padding-top: 1.5rem;
 		border-top: 1px solid var(--line);
-		font-size: 1rem;
+		font-size: 0.9rem;
 	}
 
 	.article-navigation a {
@@ -521,8 +518,7 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		min-height: 44px;
 		align-items: center;
 		color: var(--accent);
-		font-family: var(--font-serif);
-		font-weight: 600;
+		font-weight: 500;
 		text-decoration: none;
 	}
 
@@ -846,28 +842,28 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		grid-template-columns: minmax(0, 1fr) auto;
 		width: max-content;
 		max-width: calc(100vw - 2rem);
-		min-height: 44px;
+		min-height: 40px;
 		gap: 0.5rem;
 		align-items: center;
-		padding: 0 0.75rem 0 1rem;
+		padding: 0 0.75rem 0 0.95rem;
 		border: 1px solid var(--line);
 		border-radius: 999px;
-		background: color-mix(in srgb, var(--surface) 94%, transparent);
+		background: var(--surface);
 		box-shadow: var(--shadow);
 		color: var(--text);
 		cursor: pointer;
 		transform: translateX(50%);
-		backdrop-filter: blur(12px);
 	}
 
 	.outline-island:hover {
+		border-color: var(--accent);
 		color: var(--accent);
 	}
 
 	.outline-island svg,
 	.outline-header button svg {
-		width: 20px;
-		height: 20px;
+		width: 18px;
+		height: 18px;
 		fill: none;
 		stroke: currentColor;
 		stroke-linecap: round;
@@ -878,9 +874,8 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	.outline-path {
 		display: flex;
 		min-width: 0;
-		font-family: var(--font-serif);
-		font-size: 0.9rem;
-		font-weight: 600;
+		font-size: 0.85rem;
+		font-weight: 500;
 		text-align: left;
 	}
 
@@ -931,32 +926,22 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	}
 
 	.outline-dialog::backdrop {
-		background: color-mix(in srgb, var(--canvas) 72%, transparent);
-		backdrop-filter: blur(3px);
+		background: rgb(0 0 0 / 35%);
 	}
 
 	.outline-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 1.25rem 1.5rem;
+		padding: 0.85rem 1rem 0.85rem 1.25rem;
 		border-bottom: 1px solid var(--line);
 	}
 
-	.outline-header h2,
-	.outline-header p {
-		margin: 0;
-	}
-
 	.outline-header h2 {
-		font-family: var(--font-serif);
-		font-size: 1.45rem;
+		margin: 0;
+		color: var(--heading);
+		font-size: 1rem;
 		font-weight: 600;
-	}
-
-	.outline-header p {
-		color: var(--accent);
-		font-size: 0.75rem;
 	}
 
 	.outline-header button {
@@ -1017,10 +1002,9 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 
 	.outline-dialog li[data-depth='2'] a,
 	.outline-sidebar li[data-depth='2'] a {
-		color: var(--text);
-		font-family: var(--font-serif);
-		font-size: 1rem;
-		font-weight: 600;
+		color: var(--heading);
+		font-size: 0.92rem;
+		font-weight: 500;
 	}
 
 	.outline-dialog li[data-depth='3'] a,
@@ -1092,33 +1076,29 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		.outline-sidebar {
 			position: fixed;
 			top: calc((100dvh + var(--header-height)) / 2);
-			left: calc(50% - 460px + var(--page-gutter) + 51.5rem);
+			left: calc(50% - 410px + var(--page-gutter) + 46.5rem);
 			z-index: 30;
 			display: block;
-			width: 12rem;
+			width: 12.5rem;
 			max-height: var(--outline-height, min(36rem, calc(100dvh - var(--header-height) - 2rem)));
 			overflow: hidden;
-			border: 1px solid var(--line);
-			border-radius: 8px;
-			background: var(--surface);
+			padding-left: 0.9rem;
+			border-left: 1px solid var(--line);
+			background: transparent;
 			transform: translateY(-50%);
 		}
 
 		.outline-sidebar > p {
-			min-height: 48px;
-			margin: 0;
-			padding: 0 0.9rem;
-			border-bottom: 1px solid var(--line);
-			color: var(--text);
-			font-family: var(--font-serif);
-			font-size: 0.9rem;
+			margin: 0 0 0.5rem;
+			color: var(--muted);
+			font-size: 0.75rem;
 			font-weight: 600;
-			line-height: 48px;
+			letter-spacing: 0.04em;
 		}
 
 		.outline-sidebar nav {
-			max-height: calc(var(--outline-height, min(36rem, calc(100dvh - var(--header-height) - 2rem))) - 49px);
-			padding: 0.5rem;
+			max-height: calc(var(--outline-height, min(36rem, calc(100dvh - var(--header-height) - 2rem))) - 28px);
+			padding: 0;
 			overflow-x: hidden;
 			overflow-y: auto;
 			scrollbar-color: var(--line) transparent;
@@ -1126,21 +1106,22 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		}
 
 		.outline-sidebar a {
-			padding-right: 0.4rem;
-			padding-left: 0.4rem;
+			min-height: 30px;
+			padding: 0.28rem 0.25rem 0.28rem 0;
 			font-size: 0.8rem;
+			line-height: 1.4;
 		}
 
 		.outline-sidebar li[data-depth='2'] a {
-			font-size: 0.86rem;
+			font-size: 0.82rem;
 		}
 
 		.outline-sidebar li[data-depth='3'] a {
-			padding-left: 1rem;
+			padding-left: 0.85rem;
 		}
 
 		.outline-sidebar li[data-depth='4'] a {
-			padding-left: 1.6rem;
+			padding-left: 1.5rem;
 			font-size: 0.76rem;
 		}
 
@@ -1150,8 +1131,8 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		}
 
 		.outline-sidebar a[aria-current] {
-			background: var(--accent-soft);
-			font-weight: 700;
+			background: transparent;
+			font-weight: 600;
 		}
 	}
 

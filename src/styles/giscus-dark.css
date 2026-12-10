@@ -1,29 +1,29 @@
 @import url('https://giscus.app/themes/noborder_dark.css');
 
 main {
-	--primary-default: 177, 199, 120;
-	--color-btn-primary-text: #101211;
-	--color-btn-primary-bg: #b1c778;
-	--color-btn-primary-border: #b1c778;
-	--color-btn-primary-hover-bg: #c0d58a;
-	--color-btn-primary-hover-border: #c0d58a;
-	--color-fg-default: #ecede8;
-	--color-fg-muted: #a5aaa2;
-	--color-fg-subtle: #a5aaa2;
-	--color-canvas-default: #191c1a;
-	--color-canvas-overlay: #191c1a;
-	--color-canvas-inset: #101211;
-	--color-canvas-subtle: #22281f;
-	--color-border-default: #363a36;
-	--color-border-muted: #363a36;
-	--color-accent-fg: #b1c778;
-	--color-accent-emphasis: #b1c778;
-	--color-accent-subtle: #22281f;
-	font-family: Atkinson Hyperlegible, Noto Sans SC, system-ui, sans-serif;
+	--primary-default: 116, 173, 232;
+	--color-btn-primary-text: #21252b;
+	--color-btn-primary-bg: #74ade8;
+	--color-btn-primary-border: #74ade8;
+	--color-btn-primary-hover-bg: #8fc0f0;
+	--color-btn-primary-hover-border: #8fc0f0;
+	--color-fg-default: #c8ccd4;
+	--color-fg-muted: #8f96a4;
+	--color-fg-subtle: #8f96a4;
+	--color-canvas-default: #282c33;
+	--color-canvas-overlay: #282c33;
+	--color-canvas-inset: #21252b;
+	--color-canvas-subtle: #2f3541;
+	--color-border-default: #3b404b;
+	--color-border-muted: #3b404b;
+	--color-accent-fg: #74ade8;
+	--color-accent-emphasis: #74ade8;
+	--color-accent-subtle: #2f3541;
+	font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
 }
 
 .gsc-main {
-	gap: 24px;
+	gap: 20px;
 }
 
 .gsc-loading {
@@ -40,12 +40,11 @@ main {
 
 .gsc-reactions-count::after {
 	display: block;
-	margin-bottom: 16px;
+	margin-bottom: 12px;
 	color: var(--color-fg-default);
-	font-family: "Noto Serif SC", "Source Han Serif SC", serif;
-	font-size: 1.25rem;
+	font-size: 1.05rem;
 	font-weight: 600;
-	content: '欢迎一起交流～';
+	content: '评论';
 }
 
 .gsc-comment-box-tabs {
@@ -56,7 +55,7 @@ main {
 
 .gsc-comment-box:not(.gsc-comment-box-is-reply) {
 	border: 1px solid var(--color-border-default);
-	border-radius: 4px;
+	border-radius: 6px;
 }
 
 .gsc-comment-box-tabs {
