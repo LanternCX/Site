@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
 	<path d="m64 12 12.9 34.2 36.6 1.7-28.6 22.9 9.7 37.3L64 86.1l-30.6 22 9.7-37.3-28.6-22.9 36.6-1.7z" />
 	<style>
-		path { fill: #3F6335; }
+		path { fill: #4078C0; }
 		@media (prefers-color-scheme: dark) {
-			path { fill: #B1C778; }
+			path { fill: #74ADE8; }
 		}
 	</style>
 </svg>
