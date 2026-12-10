@@ -15,7 +15,6 @@ interface Props {
 }
 
 const { pinnedPosts = [], posts, allPosts, currentPage, lastPage } = Astro.props;
-const pinnedColumns = pinnedPosts.length === 1 ? 1 : pinnedPosts.length === 2 || pinnedPosts.length === 4 ? 2 : 3;
 const topicCounts = [...new Set(allPosts.map(({ id, filePath }) => categoryOf(id, filePath)))].map((category) => {
 	const entries = allPosts.filter(({ id, filePath }) => categoryOf(id, filePath) === category);
 	return { category, label: categoryLabel(entries[0].id, entries[0].filePath), count: entries.length };
@@ -69,17 +68,22 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 					{
 						pinnedPosts.length > 0 && (
 							<div class="pinned-section" aria-label="置顶文章">
-								<h2 class="section-label">置顶</h2>
-								<ol class="pinned-columns" data-columns={pinnedColumns}>
+								<h2 class="section-label is-accent">置顶</h2>
+								<ol class="post-list pinned-list">
 									{
 										pinnedPosts.map((post) => (
 											<li data-post data-pinned="true">
-												<div class="pinned-meta">
-													<span class="pinned-topic">{categoryLabel(post.id, post.filePath)}</span>
+												<span class="pin-date">
+													<svg viewBox="0 0 24 24" aria-hidden="true">
+														<path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z" />
+													</svg>
 													<time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+												</span>
+												<div class="post-copy">
+													<a href={`/blog/${post.id}/`}>{post.data.title}</a>
+													<p>{post.data.description ?? excerpt(post.body)}</p>
 												</div>
-												<a href={`/blog/${post.id}/`}>{post.data.title}</a>
-												<p>{post.data.description ?? excerpt(post.body)}</p>
+												<span class="topic">{categoryLabel(post.id, post.filePath)}</span>
 											</li>
 										))
 									}
@@ -250,7 +254,7 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 	}
 
 	.pinned-section + .regular-section {
-		margin-top: 2.25rem;
+		margin-top: 2.5rem;
 	}
 
 	.section-label {
@@ -261,89 +265,36 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 		letter-spacing: 0.04em;
 	}
 
-	.pinned-columns {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.5rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.pinned-columns[data-columns='1'] {
-		grid-template-columns: 1fr;
-	}
-
-	.pinned-columns[data-columns='2'] {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.pinned-columns li {
-		position: relative;
-		display: flex;
-		min-width: 0;
-		flex-direction: column;
-		padding-top: 0.85rem;
-		border-top: 2px solid var(--line);
-		transition: border-color 140ms ease;
-	}
-
-	.pinned-columns li:hover,
-	.pinned-columns li:focus-within {
-		border-top-color: var(--accent);
-	}
-
-	.pinned-meta {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-		margin-bottom: 0.45rem;
-		font-family: var(--font-mono);
-		font-size: 0.74rem;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.pinned-topic {
+	.section-label.is-accent {
 		color: var(--accent);
 	}
 
-	.pinned-meta time {
-		color: var(--muted);
-	}
-
-	.pinned-columns a {
-		color: var(--heading);
-		font-size: 0.98rem;
-		font-weight: 600;
-		line-height: 1.45;
-		text-decoration: none;
-	}
-
-	.pinned-columns li:hover a,
-	.pinned-columns a:focus-visible {
-		color: var(--accent);
-	}
-
-	.pinned-columns a::after {
-		position: absolute;
-		content: '';
-		inset: 0;
-	}
-
-	.pinned-columns p {
-		margin: 0.4rem 0 0;
-		color: var(--muted);
-		display: -webkit-box;
-		overflow: hidden;
-		font-size: 0.84rem;
-		line-height: 1.55;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-	}
-
+	.pinned-list,
 	.pinned-section + .regular-section .post-list {
 		border-top: 1px solid var(--line);
+	}
+
+	.pin-date {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.pin-date svg {
+		flex: none;
+		width: 13px;
+		height: 13px;
+		color: var(--accent);
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
 	}
 
 	.post-list {
@@ -355,7 +306,7 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 	.post-list li {
 		position: relative;
 		display: grid;
-		grid-template-columns: 6.5rem minmax(0, 1fr) 6rem;
+		grid-template-columns: 7rem minmax(0, 1fr) 6rem;
 		gap: 1.5rem;
 		align-items: baseline;
 		padding: 1.15rem 0;
@@ -456,20 +407,7 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 		opacity: 0.3;
 	}
 
-	@media (max-width: 860px) {
-		.pinned-columns[data-columns='3'] {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-
 	@media (max-width: 720px) {
-		.pinned-columns,
-		.pinned-columns[data-columns='2'],
-		.pinned-columns[data-columns='3'] {
-			grid-template-columns: 1fr;
-			gap: 1.1rem;
-		}
-
 		.intro {
 			align-items: flex-start;
 			gap: 0.9rem;
