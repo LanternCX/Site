@@ -1,9 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import HomePage from '../components/HomePage.astro';
-import { pagesOf } from '../utils/content.mjs';
+import { pagesOf, sortHomePosts } from '../utils/content.mjs';
 
-const allPosts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const allPosts = sortHomePosts(await getCollection('blog'));
 const pages = pagesOf(allPosts, 8);
 ---
 

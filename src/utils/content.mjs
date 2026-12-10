@@ -96,6 +96,27 @@ export const isArticle = (id) =>
 	id !== 'readme' &&
 	!id.endsWith('marp');
 
+export const isPinned = (pinned) =>
+	pinned === true || (typeof pinned === 'number' && Number.isFinite(pinned) && pinned > 0);
+
+const pinRank = (pinned) => {
+	if (typeof pinned === 'number' && Number.isFinite(pinned) && pinned > 0) return pinned;
+	if (pinned === true) return Number.POSITIVE_INFINITY;
+	return null;
+};
+
+export const sortHomePosts = (posts) =>
+	[...posts].sort((a, b) => {
+		const rankA = pinRank(a.data?.pinned);
+		const rankB = pinRank(b.data?.pinned);
+		if (rankA !== null || rankB !== null) {
+			if (rankA === null) return 1;
+			if (rankB === null) return -1;
+			if (rankA !== rankB) return rankA - rankB;
+		}
+		return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+	});
+
 export const pagesOf = (items, pageSize) =>
 	Array.from({ length: Math.ceil(items.length / pageSize) }, (_, index) =>
 		items.slice(index * pageSize, (index + 1) * pageSize),

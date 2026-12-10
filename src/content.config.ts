@@ -19,6 +19,7 @@ const blog = defineCollection({
 	schema: schema.extend({
 		permalink: z.string().regex(PERMALINK_PATTERN),
 		redirectFrom: z.array(z.string().regex(ARTICLE_PATH_PATTERN)).optional(),
+		pinned: z.union([z.boolean(), z.number().int().positive()]).optional(),
 	}),
 });
 

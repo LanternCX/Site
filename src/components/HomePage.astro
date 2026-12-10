@@ -4,7 +4,7 @@ import BaseHead from './BaseHead.astro';
 import Footer from './Footer.astro';
 import Header from './Header.astro';
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_TITLE } from '../consts';
-import { categoryLabel, categoryOf, excerpt, formatDate, paginationItems } from '../utils/content.mjs';
+import { categoryLabel, categoryOf, excerpt, formatDate, isPinned, paginationItems } from '../utils/content.mjs';
 
 interface Props {
 	posts: CollectionEntry<'blog'>[];
@@ -66,16 +66,22 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 				<section id="articles" class="latest-section" aria-label="文章">
 					<ol class="post-list">
 					{
-						posts.map((post) => (
-							<li data-post>
-								<time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-								<div class="post-copy">
-									<a href={`/blog/${post.id}/`}>{post.data.title}</a>
-									<p>{post.data.description ?? excerpt(post.body)}</p>
-								</div>
-								<span class="topic">{categoryLabel(post.id, post.filePath)}</span>
-							</li>
-						))
+						posts.map((post) => {
+							const pinned = isPinned(post.data.pinned);
+							return (
+								<li data-post data-pinned={pinned ? 'true' : undefined}>
+									<time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+									<div class="post-copy">
+										<div class="post-heading">
+											<a href={`/blog/${post.id}/`}>{post.data.title}</a>
+											{pinned && <span class="pin-badge">置顶</span>}
+										</div>
+										<p>{post.data.description ?? excerpt(post.body)}</p>
+									</div>
+									<span class="topic">{categoryLabel(post.id, post.filePath)}</span>
+								</li>
+							);
+						})
 					}
 					</ol>
 					<nav class="pagination" aria-label="文章分页">
@@ -235,12 +241,32 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 		font-variant-numeric: tabular-nums;
 	}
 
+	.post-heading {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		align-items: center;
+	}
+
 	.post-copy a {
 		color: var(--heading);
 		font-size: 1.08rem;
 		font-weight: 600;
 		line-height: 1.45;
 		text-decoration: none;
+	}
+
+	.pin-badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.08rem 0.4rem;
+		border-radius: 4px;
+		background: var(--accent-soft);
+		color: var(--accent);
+		font-size: 0.72rem;
+		font-weight: 600;
+		line-height: 1.4;
+		white-space: nowrap;
 	}
 
 	.post-list li:hover .post-copy a,
