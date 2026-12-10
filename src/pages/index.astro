@@ -1,10 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import HomePage from '../components/HomePage.astro';
-import { pagesOf, sortHomePosts } from '../utils/content.mjs';
+import { pagesOf, partitionHomePosts } from '../utils/content.mjs';
 
-const allPosts = sortHomePosts(await getCollection('blog'));
-const pages = pagesOf(allPosts, 8);
+const allPosts = await getCollection('blog');
+const { pinned, regular } = partitionHomePosts(allPosts);
+const pages = pagesOf(regular, 8);
 ---
 
-<HomePage posts={pages[0]} {allPosts} currentPage={1} lastPage={pages.length} />
+<HomePage pinnedPosts={pinned} posts={pages[0] ?? []} {allPosts} currentPage={1} lastPage={Math.max(1, pages.length)} />

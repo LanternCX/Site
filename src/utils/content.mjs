@@ -105,17 +105,21 @@ const pinRank = (pinned) => {
 	return null;
 };
 
-export const sortHomePosts = (posts) =>
-	[...posts].sort((a, b) => {
+export const partitionHomePosts = (posts) => {
+	const pinned = [];
+	const regular = [];
+	for (const post of posts) {
+		if (isPinned(post.data?.pinned)) pinned.push(post);
+		else regular.push(post);
+	}
+	pinned.sort((a, b) => {
 		const rankA = pinRank(a.data?.pinned);
 		const rankB = pinRank(b.data?.pinned);
-		if (rankA !== null || rankB !== null) {
-			if (rankA === null) return 1;
-			if (rankB === null) return -1;
-			if (rankA !== rankB) return rankA - rankB;
-		}
-		return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+		return rankA !== rankB ? rankA - rankB : b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
 	});
+	regular.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+	return { pinned, regular };
+};
 
 export const pagesOf = (items, pageSize) =>
 	Array.from({ length: Math.ceil(items.length / pageSize) }, (_, index) =>

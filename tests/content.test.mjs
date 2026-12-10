@@ -7,8 +7,8 @@ import {
 	isPinned,
 	pagesOf,
 	paginationItems,
+	partitionHomePosts,
 	permalinkIndex,
-	sortHomePosts,
 } from '../src/utils/content.mjs';
 
 test('article IDs follow their vault-relative paths', () => {
@@ -54,7 +54,7 @@ test('pagination helpers split and abbreviate pages', () => {
 	assert.deepEqual(paginationItems(8, 8), [1, '…', 5, 6, 7, 8]);
 });
 
-test('pinned posts sort ahead of chronological posts by explicit rank then date', () => {
+test('pinned posts partition cleanly from chronological posts by explicit rank then date', () => {
 	assert.equal(isPinned(true), true);
 	assert.equal(isPinned(1), true);
 	assert.equal(isPinned(false), false);
@@ -65,13 +65,23 @@ test('pinned posts sort ahead of chronological posts by explicit rank then date'
 		{ id: 'pinned-bool-old', data: { pubDate: new Date('2025-01-01'), pinned: true } },
 		{ id: 'pinned-rank-2', data: { pubDate: new Date('2024-06-01'), pinned: 2 } },
 		{ id: 'pinned-false', data: { pubDate: new Date('2026-03-01'), pinned: false } },
-		{ id: 'pinned-rank-1', data: { pubDate: new Date('2024-01-01'), pinned: 1 } },
+		{ id: 'pinned-rank-1-old', data: { pubDate: new Date('2024-01-01'), pinned: 1 } },
+		{ id: 'pinned-rank-1-new', data: { pubDate: new Date('2025-02-01'), pinned: 1 } },
 		{ id: 'pinned-bool-new', data: { pubDate: new Date('2025-12-01'), pinned: true } },
 	];
-	const sorted = sortHomePosts(posts);
+	const { pinned, regular } = partitionHomePosts(posts);
 	assert.deepEqual(
-		sorted.map(({ id }) => id),
-		['pinned-rank-1', 'pinned-rank-2', 'pinned-bool-new', 'pinned-bool-old', 'regular-new', 'pinned-false'],
+		pinned.map(({ id }) => id),
+		['pinned-rank-1-new', 'pinned-rank-1-old', 'pinned-rank-2', 'pinned-bool-new', 'pinned-bool-old'],
+	);
+	assert.deepEqual(
+		regular.map(({ id }) => id),
+		['regular-new', 'pinned-false'],
 	);
 	assert.equal(posts[0].id, 'regular-new');
+
+	assert.deepEqual(partitionHomePosts([]), { pinned: [], regular: [] });
+	const allPinned = partitionHomePosts([{ id: 'only', data: { pubDate: new Date('2026-01-01'), pinned: true } }]);
+	assert.equal(allPinned.pinned.length, 1);
+	assert.equal(allPinned.regular.length, 0);
 });
