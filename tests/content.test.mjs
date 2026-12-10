@@ -4,9 +4,11 @@ import {
 	articleId,
 	articleRedirects,
 	categoryOf,
+	isPinned,
 	pagesOf,
 	paginationItems,
 	permalinkIndex,
+	sortHomePosts,
 } from '../src/utils/content.mjs';
 
 test('article IDs follow their vault-relative paths', () => {
@@ -50,4 +52,26 @@ test('pagination helpers split and abbreviate pages', () => {
 	assert.deepEqual(paginationItems(1, 8), [1, 2, 3, 4, '…', 8]);
 	assert.deepEqual(paginationItems(5, 8), [1, '…', 5, 6, 7, 8]);
 	assert.deepEqual(paginationItems(8, 8), [1, '…', 5, 6, 7, 8]);
+});
+
+test('pinned posts sort ahead of chronological posts by explicit rank then date', () => {
+	assert.equal(isPinned(true), true);
+	assert.equal(isPinned(1), true);
+	assert.equal(isPinned(false), false);
+	assert.equal(isPinned(undefined), false);
+
+	const posts = [
+		{ id: 'regular-new', data: { pubDate: new Date('2026-04-01') } },
+		{ id: 'pinned-bool-old', data: { pubDate: new Date('2025-01-01'), pinned: true } },
+		{ id: 'pinned-rank-2', data: { pubDate: new Date('2024-06-01'), pinned: 2 } },
+		{ id: 'pinned-false', data: { pubDate: new Date('2026-03-01'), pinned: false } },
+		{ id: 'pinned-rank-1', data: { pubDate: new Date('2024-01-01'), pinned: 1 } },
+		{ id: 'pinned-bool-new', data: { pubDate: new Date('2025-12-01'), pinned: true } },
+	];
+	const sorted = sortHomePosts(posts);
+	assert.deepEqual(
+		sorted.map(({ id }) => id),
+		['pinned-rank-1', 'pinned-rank-2', 'pinned-bool-new', 'pinned-bool-old', 'regular-new', 'pinned-false'],
+	);
+	assert.equal(posts[0].id, 'regular-new');
 });
