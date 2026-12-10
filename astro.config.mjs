@@ -31,6 +31,12 @@ export default defineConfig({
 	devToolbar: { enabled: false },
 	integrations: [mdx(), sitemap()],
 	markdown: {
+		shikiConfig: {
+			themes: {
+				light: 'one-light',
+				dark: 'one-dark-pro',
+			},
+		},
 		processor: unified({
 			remarkPlugins: [
 				remarkMath,

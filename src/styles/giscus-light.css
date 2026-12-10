@@ -1,28 +1,28 @@
 @import url('https://giscus.app/themes/noborder_light.css');
 
 main {
-	--primary-default: 63, 99, 53;
-	--color-btn-primary-bg: #3f6335;
-	--color-btn-primary-border: #3f6335;
-	--color-btn-primary-hover-bg: #34552c;
-	--color-btn-primary-hover-border: #34552c;
-	--color-fg-default: #171814;
-	--color-fg-muted: #65675f;
-	--color-fg-subtle: #65675f;
-	--color-canvas-default: #faf8f3;
-	--color-canvas-overlay: #faf8f3;
-	--color-canvas-inset: #efece4;
-	--color-canvas-subtle: #eff2e8;
-	--color-border-default: #d9d5c9;
-	--color-border-muted: #d9d5c9;
-	--color-accent-fg: #3f6335;
-	--color-accent-emphasis: #3f6335;
-	--color-accent-subtle: #eff2e8;
-	font-family: Atkinson Hyperlegible, Noto Sans SC, system-ui, sans-serif;
+	--primary-default: 64, 120, 192;
+	--color-btn-primary-bg: #4078c0;
+	--color-btn-primary-border: #4078c0;
+	--color-btn-primary-hover-bg: #3164a8;
+	--color-btn-primary-hover-border: #3164a8;
+	--color-fg-default: #242529;
+	--color-fg-muted: #696c77;
+	--color-fg-subtle: #696c77;
+	--color-canvas-default: #fafafa;
+	--color-canvas-overlay: #fafafa;
+	--color-canvas-inset: #f0f0f1;
+	--color-canvas-subtle: #eef2f8;
+	--color-border-default: #e1e1e3;
+	--color-border-muted: #e1e1e3;
+	--color-accent-fg: #4078c0;
+	--color-accent-emphasis: #4078c0;
+	--color-accent-subtle: #eef2f8;
+	font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
 }
 
 .gsc-main {
-	gap: 24px;
+	gap: 20px;
 }
 
 .gsc-loading {
@@ -39,12 +39,11 @@ main {
 
 .gsc-reactions-count::after {
 	display: block;
-	margin-bottom: 16px;
+	margin-bottom: 12px;
 	color: var(--color-fg-default);
-	font-family: "Noto Serif SC", "Source Han Serif SC", serif;
-	font-size: 1.25rem;
+	font-size: 1.05rem;
 	font-weight: 600;
-	content: '欢迎一起交流～';
+	content: '评论';
 }
 
 .gsc-comment-box-tabs {
@@ -55,7 +54,7 @@ main {
 
 .gsc-comment-box:not(.gsc-comment-box-is-reply) {
 	border: 1px solid var(--color-border-default);
-	border-radius: 4px;
+	border-radius: 6px;
 }
 
 .gsc-comment-box-tabs {

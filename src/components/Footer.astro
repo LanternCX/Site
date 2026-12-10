@@ -3,64 +3,58 @@ import { SITE_AUTHOR } from '../consts';
 ---
 
 <footer class="site-footer">
-	<p>© 2024-2026 {SITE_AUTHOR}</p>
-	<p class="footer-note">
-		Made with love. ·
-		<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license">CC BY-NC 4.0</a>
-	</p>
-	<nav aria-label="其他链接">
-		<a href="/rss.xml">RSS</a>
-		<a href="mailto:caoxin@xysu.tech">Email</a>
-	</nav>
+	<div class="footer-inner page-content">
+		<p>
+			© 2024-2026 {SITE_AUTHOR} ·
+			<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license">CC BY-NC 4.0</a>
+		</p>
+		<nav aria-label="其他链接">
+			<a href="/rss.xml">RSS</a>
+			<a href="mailto:caoxin@xysu.tech">Email</a>
+		</nav>
+	</div>
 </footer>
 
 <style>
 	.site-footer {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		align-items: center;
-		min-height: 72px;
-		padding: 1rem var(--page-gutter);
 		border-top: 1px solid var(--line);
 		color: var(--muted);
-		font-size: 0.75rem;
+		font-size: 0.8rem;
+	}
+
+	.footer-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 60px;
+		padding-block: 1rem;
 	}
 
 	.site-footer p {
 		margin: 0;
 	}
 
-	.footer-note {
-		font-family: var(--font-serif);
-		font-size: 0.875rem;
-		font-style: italic;
-		letter-spacing: 0.02em;
-	}
-
 	.site-footer nav {
 		display: flex;
-		justify-content: flex-end;
-		gap: 1rem;
+		gap: 1.25rem;
 	}
 
 	.site-footer a {
 		color: inherit;
-		text-underline-offset: 0.2em;
+		text-decoration: none;
 	}
 
 	.site-footer a:hover {
 		color: var(--accent);
+		text-decoration: underline;
 	}
 
 	@media (max-width: 720px) {
-		.site-footer {
-			grid-template-columns: 1fr;
+		.footer-inner {
+			flex-direction: column;
 			gap: 0.5rem;
 			text-align: center;
-		}
-
-		.site-footer nav {
-			justify-content: center;
 		}
 	}
 </style>

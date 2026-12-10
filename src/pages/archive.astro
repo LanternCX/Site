@@ -154,8 +154,8 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 
 	.archive {
 		flex: 1;
-		padding-top: clamp(4rem, 8vw, 7rem);
-		padding-bottom: clamp(5rem, 10vw, 9rem);
+		padding-top: clamp(2.5rem, 6vw, 4.5rem);
+		padding-bottom: clamp(4rem, 8vw, 6.5rem);
 	}
 
 	.archive-header {
@@ -163,24 +163,25 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		grid-template-columns: 1fr auto;
 		gap: 1rem 2rem;
 		align-items: end;
-		margin-bottom: clamp(3rem, 6vw, 5rem);
-		padding-bottom: 1.5rem;
+		margin-bottom: clamp(2rem, 4vw, 3.25rem);
+		padding-bottom: 1.25rem;
 		border-bottom: 1px solid var(--line);
 	}
 
 	.archive-header h1 {
 		margin: 0;
-		font-family: var(--font-serif);
-		font-size: clamp(2rem, 4vw, 3.25rem);
-		font-weight: 600;
-		letter-spacing: -0.03em;
-		line-height: 1.2;
+		color: var(--heading);
+		font-size: clamp(1.65rem, 3vw, 2.15rem);
+		font-weight: 700;
+		letter-spacing: -0.015em;
+		line-height: 1.25;
 	}
 
 	.archive-header p {
-		margin: 0 0 0.35rem;
+		margin: 0 0 0.2rem;
 		color: var(--muted);
-		font-size: 0.8rem;
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -189,36 +190,38 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	}
 
 	.archive-timeline {
-		max-width: 48rem;
+		max-width: 44rem;
 	}
 
 	.archive-sidebar {
 		position: fixed;
 		top: 50%;
 		right: auto;
-		left: calc(50% - min(50%, 540px) + var(--page-gutter) + 50.5rem);
+		left: calc(50% - min(50%, 480px) + var(--page-gutter) + 46rem);
 		z-index: 30;
-		width: 12rem;
+		width: 11.5rem;
+		padding-left: 0.9rem;
+		border-left: 1px solid var(--line);
 		transform: translateY(-50%);
 	}
 
 	.archive-sidebar details {
 		max-height: var(--category-height, min(36rem, calc(100dvh - var(--header-height) - 2rem)));
 		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 8px;
-		background: var(--surface);
+		background: transparent;
 	}
 
 	.archive-sidebar summary {
 		display: flex;
-		min-height: 48px;
+		min-height: 28px;
 		align-items: center;
-		padding: 0 1rem;
-		color: var(--text);
+		margin-bottom: 0.4rem;
+		padding: 0;
+		color: var(--muted);
 		cursor: pointer;
-		font-family: var(--font-serif);
+		font-size: 0.75rem;
 		font-weight: 600;
+		letter-spacing: 0.04em;
 		list-style: none;
 	}
 
@@ -243,7 +246,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	}
 
 	.archive-sidebar details[open] summary {
-		border-bottom: 1px solid var(--line);
+		border-bottom: 0;
 	}
 
 	.archive-sidebar details[open] summary::after {
@@ -252,8 +255,8 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 
 	.category-filters {
 		display: grid;
-		max-height: calc(var(--category-height, min(36rem, calc(100dvh - var(--header-height) - 2rem))) - 49px);
-		padding: 0.5rem 0.75rem;
+		max-height: calc(var(--category-height, min(36rem, calc(100dvh - var(--header-height) - 2rem))) - 36px);
+		padding: 0;
 		overflow-x: hidden;
 		overflow-y: auto;
 		scrollbar-color: var(--line) transparent;
@@ -275,11 +278,11 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 
 	.category-filters button {
 		display: flex;
-		min-height: 44px;
+		min-height: 32px;
 		gap: 0.75rem;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0 0.25rem;
+		padding: 0.25rem 0;
 		border: 0;
 		background: transparent;
 		color: var(--muted);
@@ -294,28 +297,30 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	}
 
 	.category-filters button[aria-pressed='true'] {
-		font-weight: 700;
+		font-weight: 600;
 	}
 
 	.category-filters span {
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
 		font-variant-numeric: tabular-nums;
 	}
 
 	.month-group + .month-group {
-		margin-top: 4rem;
+		margin-top: 2.75rem;
 	}
 
 	.month-group h2 {
-		margin: 0 0 1rem;
-		color: var(--accent);
-		font-family: var(--font-serif);
-		font-size: 1.4rem;
+		margin: 0 0 0.75rem;
+		color: var(--heading);
+		font-family: var(--font-mono);
+		font-size: 1.05rem;
 		font-weight: 600;
 	}
 
 	.month-group ol {
-		margin: 0 -1rem;
-		padding: 0 1rem;
+		margin: 0;
+		padding: 0;
 		border-top: 1px solid var(--line);
 		list-style: none;
 	}
@@ -323,43 +328,39 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	.month-group li {
 		position: relative;
 		display: grid;
-		grid-template-columns: 2.5rem minmax(0, 1fr) 6rem;
-		gap: 1.5rem;
-		align-items: start;
-		margin: 0 -1rem;
-		padding: 1rem;
+		grid-template-columns: 2.25rem minmax(0, 1fr) 6rem;
+		gap: 1.25rem;
+		align-items: baseline;
+		padding: 0.95rem 0;
 		border-bottom: 1px solid var(--line);
-		transition: background-color 160ms ease;
-	}
-
-	.month-group li:hover,
-	.month-group li:focus-within {
-		background: var(--accent-soft);
 	}
 
 	.month-group time,
 	.month-group li > span {
-		padding-top: 0.2rem;
 		color: var(--muted);
-		font-size: 0.75rem;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
 		font-variant-numeric: tabular-nums;
 	}
 
 	.month-group li > span {
-		color: var(--accent);
 		text-align: right;
 	}
 
+	.month-group li:hover > span {
+		color: var(--accent);
+	}
+
 	.archive-copy a {
-		color: var(--text);
-		font-family: var(--font-serif);
-		font-size: 1.05rem;
-		font-weight: 700;
-		line-height: 1.4;
+		color: var(--heading);
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.45;
 		text-decoration: none;
 	}
 
-	.archive-copy a:hover {
+	.month-group li:hover .archive-copy a,
+	.archive-copy a:focus-visible {
 		color: var(--accent);
 	}
 
@@ -382,12 +383,12 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 
 	@media (max-width: 720px) {
 		.archive {
-			padding-top: 3.5rem;
+			padding-top: 2rem;
 		}
 
 		.archive-header {
 			grid-template-columns: 1fr;
-			gap: 0.5rem;
+			gap: 0.4rem;
 			align-items: start;
 		}
 
@@ -396,15 +397,9 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		}
 
 		.month-group li {
-			grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-			gap: 0.25rem 1rem;
-			margin: 0 -0.75rem;
-			padding: 1rem 0.75rem;
-		}
-
-		.month-group ol {
-			margin: 0 -0.75rem;
-			padding: 0 0.75rem;
+			grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+			gap: 0.25rem 0.75rem;
+			padding: 0.9rem 0;
 		}
 
 		.month-group li > span {
@@ -427,14 +422,15 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 			width: max-content;
 			max-width: calc(100vw - 2rem);
 			margin-inline: auto;
+			padding-left: 0;
+			border-left: 0;
 			transform: none;
 		}
 
 		.archive-sidebar:has(details[open])::before {
 			position: fixed;
 			z-index: 0;
-			background: color-mix(in srgb, var(--canvas) 72%, transparent);
-			backdrop-filter: blur(3px);
+			background: rgb(0 0 0 / 35%);
 			content: '';
 			inset: 0;
 		}
@@ -452,16 +448,18 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		.archive-sidebar summary {
 			width: max-content;
 			max-width: calc(100vw - 2rem);
-			min-height: 44px;
+			min-height: 40px;
 			gap: 0.5rem;
-			padding: 0 0.75rem 0 1rem;
+			margin-bottom: 0;
+			padding: 0 0.75rem 0 0.95rem;
 			border: 1px solid var(--line);
 			border-radius: 999px;
-			background: color-mix(in srgb, var(--surface) 94%, transparent);
+			background: var(--surface);
 			color: var(--text);
-			font-size: 0.9rem;
+			font-size: 0.85rem;
+			font-weight: 500;
+			letter-spacing: 0;
 			box-shadow: var(--shadow);
-			backdrop-filter: blur(12px);
 		}
 
 		.archive-sidebar details[open] summary {
@@ -553,17 +551,16 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		}
 
 		.category-filters button {
-			padding: 0.6rem 0.5rem;
-			font-family: var(--font-serif);
-			font-size: 1rem;
-			font-weight: 600;
+			min-height: 44px;
+			padding: 0.6rem 0.65rem;
+			border-radius: 6px;
+			font-size: 0.95rem;
+			font-weight: 500;
 			line-height: 1.45;
 		}
 
 		.category-filters button[aria-pressed='true'] {
-			font-weight: 700;
-			text-decoration: underline;
-			text-underline-offset: 0.25em;
+			font-weight: 600;
 		}
 
 		:global(body:has([data-category-panel][open])) {
