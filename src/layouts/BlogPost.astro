@@ -528,6 +528,10 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 </script>
 
 <style>
+	.article-page :global(.comments) {
+		max-width: 720px;
+	}
+
 	.article-navigation {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
