@@ -328,7 +328,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	.month-group li {
 		position: relative;
 		display: grid;
-		grid-template-columns: 2.25rem minmax(0, 1fr) 6rem;
+		grid-template-columns: 2.25rem minmax(0, 1fr) minmax(6rem, auto);
 		gap: 1.25rem;
 		align-items: baseline;
 		padding: 0.95rem 0;
@@ -345,6 +345,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 
 	.month-group li > span {
 		text-align: right;
+		white-space: nowrap;
 	}
 
 	.month-group li:hover > span {
