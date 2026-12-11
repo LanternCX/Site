@@ -87,7 +87,7 @@ body {
 	font-family: var(--font-ui);
 	font-size: 16px;
 	line-height: 1.75;
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
 }
@@ -230,7 +230,7 @@ summary {
 .prose h3,
 .prose h4 {
 	color: var(--heading);
-	font-weight: 600;
+	font-weight: 700;
 	line-height: 1.38;
 	text-wrap: balance;
 }
@@ -275,11 +275,12 @@ summary {
 
 .prose a {
 	text-decoration-thickness: 1px;
+	overflow-wrap: anywhere;
 }
 
 .prose strong {
 	color: var(--heading);
-	font-weight: 600;
+	font-weight: 700;
 }
 
 .prose img,
