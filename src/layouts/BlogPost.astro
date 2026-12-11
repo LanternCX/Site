@@ -8,6 +8,11 @@ import Header from '../components/Header.astro';
 import { SITE_TITLE } from '../consts';
 import { formatDate, outlineItems } from '../utils/content.mjs';
 
+interface ArticleLink {
+	id: string;
+	title: string;
+}
+
 interface Props {
 	title: string;
 	description?: string;
@@ -17,8 +22,8 @@ interface Props {
 	categoryName: string;
 	contentHeading?: string;
 	headings?: MarkdownHeading[];
-	previous?: string;
-	next?: string;
+	previous?: ArticleLink;
+	next?: ArticleLink;
 }
 
 const { title, description, pubDate, updatedDate, category, categoryName, contentHeading, headings = [], previous, next } = Astro.props;
@@ -48,13 +53,26 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 					<div class="prose">
 						<slot />
 					</div>
-					<nav class="article-navigation" aria-label="文章导航">
-						{previous && <a class="previous" href={`/blog/${previous}/`}>上一篇</a>}
-						{previous && <span aria-hidden="true">|</span>}
-						<a class="home" href="/">回首页</a>
-						{next && <span aria-hidden="true">|</span>}
-						{next && <a class="next" href={`/blog/${next}/`}>下一篇</a>}
-					</nav>
+					{
+						(previous || next) && (
+							<nav class="article-navigation" aria-label="文章导航">
+								{previous ? (
+									<a class="nav-link previous" href={`/blog/${previous.id}/`}>
+										<span class="nav-label">← 上一篇</span>
+										<span class="nav-title">{previous.title}</span>
+									</a>
+								) : (
+									<span />
+								)}
+								{next && (
+									<a class="nav-link next" href={`/blog/${next.id}/`}>
+										<span class="nav-label">下一篇 →</span>
+										<span class="nav-title">{next.title}</span>
+									</a>
+								)}
+							</nav>
+						)
+					}
 					<Comments />
 				</article>
 			</main>
@@ -503,33 +521,46 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 
 <style>
 	.article-navigation {
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem;
 		max-width: 720px;
 		margin: 3rem 0 0;
 		padding-top: 1.5rem;
 		border-top: 1px solid var(--line);
-		font-size: 0.9rem;
 	}
 
-	.article-navigation a {
+	.article-navigation .nav-link {
 		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
 		min-height: 44px;
-		align-items: center;
-		color: var(--accent);
-		font-weight: 500;
+		padding: 0.25rem 0;
+		color: var(--heading);
 		text-decoration: none;
 	}
 
-	.article-navigation span {
-		margin: 0 0.55em;
-		color: var(--muted);
-		font-weight: 400;
+	.article-navigation .next {
+		align-items: flex-end;
+		text-align: right;
 	}
 
-	.article-navigation a:hover {
-		text-decoration: underline;
+	.article-navigation .nav-label {
+		color: var(--muted);
+		font-size: 0.78rem;
+		font-weight: 500;
+	}
+
+	.article-navigation .nav-title {
+		font-size: 0.95rem;
+		font-weight: 600;
+		line-height: 1.45;
+		text-wrap: balance;
+	}
+
+	.article-navigation .nav-link:hover .nav-title,
+	.article-navigation .nav-link:focus-visible .nav-title {
+		color: var(--accent);
 	}
 
 	.duplicate-content-title :global(.prose > h2:first-of-type) {
@@ -1042,6 +1073,20 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	}
 
 	@media (max-width: 720px) {
+		.article-navigation {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+
+		.article-navigation > span:empty {
+			display: none;
+		}
+
+		.article-navigation .next {
+			align-items: flex-start;
+			text-align: left;
+		}
+
 		.image-viewer-stage {
 			--image-viewer-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
 		}

@@ -33,8 +33,8 @@ const { Content, headings } = await render(post);
 	category={categoryOf(post.id, post.filePath)}
 	categoryName={categoryLabel(post.id, post.filePath)}
 	contentHeading={firstHeading(post.body)}
-	previous={previous?.id}
-	next={next?.id}
+	previous={previous ? { id: previous.id, title: previous.data.title } : undefined}
+	next={next ? { id: next.id, title: next.data.title } : undefined}
 	{headings}
 >
 	<Content />
