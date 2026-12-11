@@ -25,10 +25,10 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	<body>
 		<div class="site-shell archive-shell">
 			<Header />
-			<main id="main-content" class="archive page-content">
+			<main id="main-content" class="archive page-content" data-archive>
 				<header class="archive-header">
 					<h1>文章归档</h1>
-					<p>共 {posts.length} 篇文章</p>
+					<p data-total-count>共 {posts.length} 篇文章</p>
 				</header>
 
 				<div class="archive-layout">
@@ -65,7 +65,10 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 						{
 							[...months].map(([month, entries]) => (
 								<section class="month-group" data-month-group aria-labelledby={`month-${month}`}>
-									<h2 id={`month-${month}`}>{month.replace('-', '.')}</h2>
+									<div class="month-heading">
+										<h2 id={`month-${month}`}>{month.replace('-', '.')}</h2>
+										<span data-month-count>{entries.length}</span>
+									</div>
 									<ol>
 										{entries.map((post) => (
 											<li data-category={categoryOf(post.id, post.filePath)}>
@@ -87,9 +90,11 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 </html>
 
 <script>
+	const root = document.querySelector<HTMLElement>('[data-archive]');
 	const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-category-filter]')];
 	const entries = [...document.querySelectorAll<HTMLElement>('[data-category]')];
 	const groups = [...document.querySelectorAll<HTMLElement>('[data-month-group]')];
+	const totalCount = document.querySelector<HTMLElement>('[data-total-count]');
 	const tray = document.querySelector<HTMLElement>('.archive-sidebar');
 	const panel = document.querySelector<HTMLDetailsElement>('[data-category-panel]');
 	const currentCategory = document.querySelector<HTMLElement>('[data-current-category]');
@@ -97,9 +102,21 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	const validCategories = new Set(filters.map((button) => button.dataset.categoryFilter ?? 'all'));
 	const applyFilter = (category: string, syncUrl = false) => {
 		const nextCategory = validCategories.has(category) ? category : 'all';
+		if (root) root.dataset.filtered = String(nextCategory !== 'all');
 		filters.forEach((button) => (button.ariaPressed = String(button.dataset.categoryFilter === nextCategory)));
-		entries.forEach((entry) => (entry.hidden = nextCategory !== 'all' && entry.dataset.category !== nextCategory));
-		groups.forEach((group) => (group.hidden = !group.querySelector('[data-category]:not([hidden])')));
+		let visibleTotal = 0;
+		entries.forEach((entry) => {
+			const hidden = nextCategory !== 'all' && entry.dataset.category !== nextCategory;
+			entry.hidden = hidden;
+			if (!hidden) visibleTotal++;
+		});
+		groups.forEach((group) => {
+			const visible = group.querySelectorAll('[data-category]:not([hidden])').length;
+			group.hidden = visible === 0;
+			const countEl = group.querySelector<HTMLElement>('[data-month-count]');
+			if (countEl) countEl.textContent = String(visible);
+		});
+		if (totalCount) totalCount.textContent = `共 ${visibleTotal} 篇文章`;
 		const label = filters.find((button) => button.dataset.categoryFilter === nextCategory)?.dataset.categoryLabel ?? 'All';
 		if (currentCategory) currentCategory.textContent = label;
 		if (panel) panel.querySelector('summary')?.setAttribute('aria-label', `分类筛选，当前：${label}`);
@@ -307,39 +324,59 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	}
 
 	.month-group + .month-group {
-		margin-top: 2.75rem;
+		margin-top: 2rem;
 	}
 
-	.month-group h2 {
-		margin: 0 0 0.75rem;
+	.month-heading {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.month-heading h2 {
+		margin: 0;
 		color: var(--heading);
 		font-family: var(--font-mono);
-		font-size: 1.05rem;
+		font-size: 1rem;
 		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.month-heading span {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.month-group ol {
-		margin: 0;
+		margin: 0.45rem 0 0;
 		padding: 0;
-		border-top: 1px solid var(--line);
 		list-style: none;
 	}
 
 	.month-group li {
 		position: relative;
 		display: grid;
-		grid-template-columns: 2.25rem minmax(0, 1fr) minmax(6rem, auto);
-		gap: 1.25rem;
+		grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+		gap: 1.15rem;
 		align-items: baseline;
-		padding: 0.7rem 0;
-		border-bottom: 1px solid var(--line);
+		margin-inline: -0.65rem;
+		padding: 0.48rem 0.65rem;
+		border-radius: 6px;
+	}
+
+	.month-group li:hover {
+		background: var(--canvas);
 	}
 
 	.month-group time,
 	.month-group li > span {
 		color: var(--muted);
 		font-family: var(--font-mono);
-		font-size: 0.76rem;
+		font-size: 0.78rem;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -348,15 +385,19 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		white-space: nowrap;
 	}
 
+	.archive[data-filtered='true'] .month-group li > span {
+		display: none;
+	}
+
 	.month-group li:hover > span {
 		color: var(--accent);
 	}
 
 	.archive-title {
 		color: var(--heading);
-		font-size: 0.98rem;
+		font-size: 0.96rem;
 		font-weight: 500;
-		line-height: 1.45;
+		line-height: 1.5;
 		text-decoration: none;
 	}
 
@@ -387,19 +428,14 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		}
 
 		.month-group li {
-			grid-template-columns: 2.25rem minmax(0, 1fr) auto;
-			gap: 0.25rem 0.75rem;
-			padding: 0.7rem 0;
+			grid-template-columns: 2rem minmax(0, 1fr);
+			gap: 0.75rem;
+			margin-inline: -0.5rem;
+			padding: 0.52rem 0.5rem;
 		}
 
 		.month-group li > span {
-			grid-column: 3;
-			grid-row: 1;
-		}
-
-		.archive-title {
-			grid-column: 1 / -1;
-			grid-row: 2;
+			display: none;
 		}
 	}
 
