@@ -593,6 +593,7 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 
 	:global(.code-block > pre) {
 		margin: 0;
+		padding-right: 3.25rem;
 	}
 
 	:global(.code-copy) {
@@ -600,8 +601,8 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		top: 0.5rem;
 		right: 0.5rem;
 		display: grid;
-		width: 44px;
-		height: 44px;
+		width: 34px;
+		height: 34px;
 		padding: 0;
 		place-items: center;
 		border: 1px solid var(--line);
@@ -612,6 +613,12 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		opacity: 0;
 	}
 
+	:global(.code-copy::before) {
+		position: absolute;
+		content: '';
+		inset: -5px;
+	}
+
 	:global(.code-block:hover .code-copy),
 	:global(.code-copy:focus-visible) {
 		opacity: 1;
@@ -619,12 +626,13 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 
 	:global(.code-copy:hover),
 	:global(.code-copy[data-copied='true']) {
+		border-color: var(--accent);
 		color: var(--accent);
 	}
 
 	:global(.code-copy svg) {
-		width: 18px;
-		height: 18px;
+		width: 16px;
+		height: 16px;
 		fill: none;
 		stroke: currentColor;
 		stroke-linecap: round;
