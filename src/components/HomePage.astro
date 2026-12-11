@@ -74,10 +74,10 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 										pinnedPosts.map((post) => (
 											<li data-post data-pinned="true">
 												<span class="pin-date">
+													<time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
 													<svg viewBox="0 0 24 24" aria-hidden="true">
 														<path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z" />
 													</svg>
-													<time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
 												</span>
 												<div class="post-copy">
 													<a href={`/blog/${post.id}/`}>{post.data.title}</a>
@@ -306,7 +306,7 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 	.post-list li {
 		position: relative;
 		display: grid;
-		grid-template-columns: 7rem minmax(0, 1fr) 6rem;
+		grid-template-columns: 7rem minmax(0, 1fr) minmax(6rem, auto);
 		gap: 1.5rem;
 		align-items: baseline;
 		padding: 1.15rem 0;
@@ -353,6 +353,7 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 
 	.topic {
 		text-align: right;
+		white-space: nowrap;
 	}
 
 	.post-list li:hover .topic {
