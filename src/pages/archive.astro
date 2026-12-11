@@ -4,7 +4,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_TITLE } from '../consts';
-import { categoryLabel, categoryOf, excerpt, formatDate } from '../utils/content.mjs';
+import { categoryLabel, categoryOf, formatDate } from '../utils/content.mjs';
 const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const categories = [...new Set(posts.map(({ id, filePath }) => categoryOf(id, filePath)))].map((category) => {
 	const entries = posts.filter(({ id, filePath }) => categoryOf(id, filePath) === category);
@@ -70,10 +70,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 										{entries.map((post) => (
 											<li data-category={categoryOf(post.id, post.filePath)}>
 												<time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate).slice(8)}</time>
-												<div class="archive-copy">
-													<a href={`/blog/${post.id}/`}>{post.data.title}</a>
-													<p>{post.data.description ?? excerpt(post.body)}</p>
-												</div>
+												<a class="archive-title" href={`/blog/${post.id}/`}>{post.data.title}</a>
 												<span>{categoryLabel(post.id, post.filePath)}</span>
 											</li>
 										))}
@@ -331,7 +328,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		grid-template-columns: 2.25rem minmax(0, 1fr) minmax(6rem, auto);
 		gap: 1.25rem;
 		align-items: baseline;
-		padding: 0.95rem 0;
+		padding: 0.7rem 0;
 		border-bottom: 1px solid var(--line);
 	}
 
@@ -352,34 +349,23 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		color: var(--accent);
 	}
 
-	.archive-copy a {
+	.archive-title {
 		color: var(--heading);
-		font-size: 1rem;
-		font-weight: 600;
+		font-size: 0.98rem;
+		font-weight: 500;
 		line-height: 1.45;
 		text-decoration: none;
 	}
 
-	.month-group li:hover .archive-copy a,
-	.archive-copy a:focus-visible {
+	.month-group li:hover .archive-title,
+	.archive-title:focus-visible {
 		color: var(--accent);
 	}
 
-	.archive-copy a::after {
+	.archive-title::after {
 		position: absolute;
 		content: '';
 		inset: 0;
-	}
-
-	.archive-copy p {
-		display: -webkit-box;
-		margin: 0.35rem 0 0;
-		overflow: hidden;
-		color: var(--muted);
-		font-size: 0.85rem;
-		line-height: 1.6;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
 	}
 
 	@media (max-width: 720px) {
@@ -400,7 +386,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		.month-group li {
 			grid-template-columns: 2.25rem minmax(0, 1fr) auto;
 			gap: 0.25rem 0.75rem;
-			padding: 0.9rem 0;
+			padding: 0.7rem 0;
 		}
 
 		.month-group li > span {
@@ -408,7 +394,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 			grid-row: 1;
 		}
 
-		.archive-copy {
+		.archive-title {
 			grid-column: 1 / -1;
 			grid-row: 2;
 		}
