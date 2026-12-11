@@ -30,7 +30,7 @@ const nav = [
 		</div>
 
 		<div class="nav-actions">
-			<button class="icon-button" type="button" data-search-open aria-label="搜索文章">
+			<button class="icon-button" type="button" data-search-open aria-label="搜索文章 (⌘K)">
 				<svg viewBox="0 0 24 24" aria-hidden="true">
 					<circle cx="11" cy="11" r="6.5"></circle>
 					<path d="m16 16 4 4"></path>
@@ -87,8 +87,11 @@ const nav = [
 			posts.map((post) => (
 				<li data-search-item data-search={`${post.data.title} ${post.data.description ?? ''} ${categoryLabel(post.id, post.filePath)} ${post.id}`.toLowerCase()}>
 					<a href={`/blog/${post.id}/`}>
-						<span>{post.data.title}</span>
-						<time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toISOString().slice(0, 10)}</time>
+						<span class="search-title">{post.data.title}</span>
+						<span class="search-meta">
+							<span class="search-category">{categoryLabel(post.id, post.filePath)}</span>
+							<time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toISOString().slice(0, 10)}</time>
+						</span>
 					</a>
 				</li>
 			))
@@ -127,14 +130,77 @@ const nav = [
 
 	const dialog = document.querySelector<HTMLDialogElement>('.search-dialog');
 	const input = dialog?.querySelector<HTMLInputElement>('[data-search-input]');
+	const results = dialog?.querySelector<HTMLElement>('[data-search-results]');
 	const items = [...(dialog?.querySelectorAll<HTMLElement>('[data-search-item]') ?? [])];
 	const empty = dialog?.querySelector<HTMLElement>('[data-search-empty]');
-	document.querySelector('[data-search-open]')?.addEventListener('click', () => {
-		dialog?.showModal();
+	let activeIndex = -1;
+
+	const visibleItems = () => items.filter((item) => !item.hidden);
+	const setActiveIndex = (nextIndex: number) => {
+		const visible = visibleItems();
+		items.forEach((item) => delete item.querySelector('a')?.dataset.active);
+		if (visible.length === 0) {
+			activeIndex = -1;
+			return;
+		}
+		activeIndex = ((nextIndex % visible.length) + visible.length) % visible.length;
+		const activeLink = visible[activeIndex]?.querySelector<HTMLAnchorElement>('a');
+		if (activeLink) {
+			activeLink.dataset.active = 'true';
+			activeLink.scrollIntoView({ block: 'nearest' });
+		}
+	};
+
+	const openSearch = () => {
+		if (!dialog) return;
+		if (dialog.open) {
+			dialog.close();
+			return;
+		}
+		dialog.showModal();
+		if (results) results.scrollTop = 0;
 		input?.focus();
+		input?.select();
+		setActiveIndex(0);
+	};
+
+	document.querySelector('[data-search-open]')?.addEventListener('click', openSearch);
+	document.addEventListener('keydown', (event) => {
+		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+			event.preventDefault();
+			openSearch();
+			return;
+		}
+		if (event.key === '/' && !dialog?.open && !event.metaKey && !event.ctrlKey && !event.altKey) {
+			const target = event.target as HTMLElement | null;
+			const editable =
+				target instanceof HTMLInputElement ||
+				target instanceof HTMLTextAreaElement ||
+				target instanceof HTMLSelectElement ||
+				target?.isContentEditable;
+			if (!editable) {
+				event.preventDefault();
+				openSearch();
+			}
+		}
 	});
 	dialog?.addEventListener('click', (event) => {
 		if (event.target === dialog) dialog.close();
+	});
+	dialog?.addEventListener('keydown', (event) => {
+		if (event.key === 'ArrowDown') {
+			event.preventDefault();
+			setActiveIndex(activeIndex + 1);
+		} else if (event.key === 'ArrowUp') {
+			event.preventDefault();
+			setActiveIndex(activeIndex - 1);
+		} else if (event.key === 'Enter' && document.activeElement === input) {
+			const activeLink = visibleItems()[activeIndex]?.querySelector<HTMLAnchorElement>('a');
+			if (activeLink) {
+				event.preventDefault();
+				activeLink.click();
+			}
+		}
 	});
 	input?.addEventListener('input', () => {
 		const query = input.value.trim().toLowerCase();
@@ -144,6 +210,13 @@ const nav = [
 			if (!item.hidden) matches++;
 		});
 		if (empty) empty.hidden = matches > 0;
+		setActiveIndex(0);
+	});
+	items.forEach((item) => {
+		item.addEventListener('pointerenter', () => {
+			const index = visibleItems().indexOf(item);
+			if (index !== -1) setActiveIndex(index);
+		});
 	});
 </script>
 
@@ -421,9 +494,28 @@ const nav = [
 	}
 
 	.search-results a:hover,
-	.search-results a:focus-visible {
+	.search-results a:focus-visible,
+	.search-results a[data-active='true'] {
 		background: var(--accent-soft);
 		color: var(--accent);
+	}
+
+	.search-title {
+		min-width: 0;
+	}
+
+	.search-meta {
+		display: inline-flex;
+		flex: none;
+		gap: 0.75rem;
+		align-items: baseline;
+	}
+
+	.search-category {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		white-space: nowrap;
 	}
 
 	.search-results time {
