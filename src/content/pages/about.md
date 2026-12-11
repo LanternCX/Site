@@ -9,8 +9,9 @@ pubDate: 2025-02-22
 
 这个站基于 [Astro](https://github.com/withastro/astro) 和我自己设计的博客主题 [LanternCX/Site](https://github.com/LanternCX/Site) 搭建
 
-我在 2026 年 8 月完成了这个站的基本设计和开发，于是从原来的 [Typecho](https://typecho.org/) 引擎 + [Akina-for-Typecho
-](https://github.com/Zisbusy/Akina-for-Typecho) 主题迁移到了当前架构
+我在 2026 年 8 月完成了这个站的基本设计和开发，于是从原来的 [Typecho](https://typecho.org/) 引擎 + [Akina-for-Typecho](https://github.com/Zisbusy/Akina-for-Typecho) 主题迁移到了当前架构
+
+2026 年 12 月，又对全站前端做了一轮重构，换到了现在的 Zed One Light / One Dark 配色
 
 [LanternCX/Site](https://github.com/LanternCX/Site) 仓库中独立实现了对 [Obsidian Callout](https://obsidian.md/help/callouts) 等语法进行解析的 [remark](https://github.com/remarkjs/remark) 插件，并参考一些 [Obsidian Theme](https://community.obsidian.md/search?type=theme) 绘制了前端样式
 
@@ -22,7 +23,7 @@ pubDate: 2025-02-22
 
 评论交互系统用的是 [Giscus](https://github.com/giscus/giscus)
 
-全程使用 [GPT](https://chatgpt.com/overview) 系列模型与 [Codex](https://chatgpt.com/codex) 设计与构建
+全程使用 [GPT](https://chatgpt.com/overview) / [Gemini](https://deepmind.google/models/gemini/) 系列模型与 [Codex](https://chatgpt.com/codex) / [Antigravity](https://antigravity.google/) 设计与构建
 
 这个小站目前的打算是用作我的个人博客，写点技术文章，以及稍微记录一下我的生活
 
