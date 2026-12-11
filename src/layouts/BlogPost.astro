@@ -40,7 +40,7 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	<body>
 		<div class="site-shell">
 			<Header />
-			<main id="main-content" class="page-content article-page">
+			<main id="main-content" class:list={['page-content', 'article-page', { 'has-outline': outline.length > 1 }]}>
 				<article class:list={{ 'duplicate-content-title': duplicateContentTitle }}>
 					<header class="article-header">
 						<h1>{title}</h1>
@@ -83,6 +83,22 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 					}
 					<Comments />
 				</article>
+				{
+					outline.length > 1 && (
+						<aside class="outline-sidebar" aria-label="文章目录" data-outline-sidebar>
+							<p>文章目录</p>
+							<nav>
+								<ol>
+									{outline.map(({ depth, slug, text }) => (
+										<li data-depth={depth}>
+											<a href={`#${slug}`} data-outline-link data-depth={depth}>{text}</a>
+										</li>
+									))}
+								</ol>
+							</nav>
+						</aside>
+					)
+				}
 			</main>
 			<dialog id="image-viewer" class="image-viewer" aria-label="图片查看器" data-image-viewer>
 				<div class="image-viewer-stage" data-image-viewer-stage>
@@ -131,19 +147,6 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 7h10M9 12h7M9 17h10" /></svg>
 						</button>
 
-						<aside class="outline-sidebar" aria-label="文章目录" data-outline-sidebar>
-							<p>文章目录</p>
-							<nav>
-								<ol>
-									{outline.map(({ depth, slug, text }) => (
-										<li data-depth={depth}>
-											<a href={`#${slug}`} data-outline-link data-depth={depth}>{text}</a>
-										</li>
-									))}
-								</ol>
-							</nav>
-						</aside>
-
 						<dialog id="article-outline" class="outline-dialog" aria-labelledby="outline-title" data-outline-dialog>
 							<header class="outline-header">
 								<h2 id="outline-title">目录</h2>
@@ -179,7 +182,6 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	const dialogLinks = [...(dialog?.querySelectorAll<HTMLAnchorElement>('[data-outline-link]') ?? [])];
 	const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-outline-link]')];
 	const sidebar = document.querySelector<HTMLElement>('[data-outline-sidebar]');
-	const articleHeader = document.querySelector<HTMLElement>('.article-header');
 	const imageViewer = document.querySelector<HTMLDialogElement>('[data-image-viewer]');
 	const viewerImage = imageViewer?.querySelector<HTMLImageElement>('[data-image-viewer-content]');
 	const previousViewerImage = imageViewer?.querySelector<HTMLImageElement>('[data-image-viewer-previous-content]');
@@ -195,7 +197,6 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	const resetZoom = imageViewer?.querySelector<HTMLButtonElement>('[data-image-viewer-reset]');
 	const articleImages = [...document.querySelectorAll<HTMLImageElement>('.prose img:not([src^="data:"])')];
 	const codeBlocks = [...document.querySelectorAll<HTMLElement>('.prose pre')];
-	const desktopOutline = matchMedia('(min-width: 1220px)');
 	const sections = dialogLinks.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
 	const footer = document.querySelector<HTMLElement>('.site-footer');
 	let positions: number[] = [];
@@ -263,19 +264,6 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 			if (ancestors) ancestors.textContent = parts.join(' › ');
 			if (opener) opener.title = dialogLinks[index]?.dataset.path ?? '';
 			if (opener && footer) opener.style.setProperty('--footer-offset', `${Math.max(0, innerHeight - footer.getBoundingClientRect().top)}px`);
-			if (sidebar && desktopOutline.matches) {
-				const maxHeight = Math.min(576, innerHeight - (document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0) - 32);
-				const centered = (innerHeight - maxHeight) / 2;
-				const aligned = articleHeader?.getBoundingClientRect().bottom ?? 0;
-				const top = Math.max(centered, aligned);
-				sidebar.style.top = `${top}px`;
-				sidebar.style.transform = 'none';
-				sidebar.style.setProperty('--outline-height', `${Math.min(maxHeight, innerHeight - top - 16)}px`);
-			} else if (sidebar) {
-				sidebar.style.removeProperty('top');
-				sidebar.style.removeProperty('transform');
-				sidebar.style.removeProperty('--outline-height');
-			}
 			if (index !== currentIndex) sidebar?.querySelector<HTMLAnchorElement>('[aria-current]')?.scrollIntoView({ block: 'nearest' });
 			currentIndex = index;
 		});
@@ -523,7 +511,6 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	addEventListener('scroll', sync, { passive: true });
 	addEventListener('resize', measure);
 	addEventListener('load', measure);
-	desktopOutline.addEventListener('change', measure);
 	measure();
 </script>
 
@@ -1134,23 +1121,29 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	}
 
 	@media (min-width: 1220px) {
+		.article-page.has-outline {
+			display: grid;
+			grid-template-columns: minmax(0, 720px) 12.5rem;
+			gap: 3rem;
+			align-items: start;
+			justify-content: center;
+			max-width: 1080px;
+		}
+
 		.outline-island {
 			display: none;
 		}
 
 		.outline-sidebar {
-			position: fixed;
-			top: calc((100dvh + var(--header-height)) / 2);
-			left: calc(50% - 410px + var(--page-gutter) + 46.5rem);
-			z-index: 30;
+			position: sticky;
+			top: calc(var(--header-height) + 2.5rem);
 			display: block;
-			width: 12.5rem;
-			max-height: var(--outline-height, min(36rem, calc(100dvh - var(--header-height) - 2rem)));
+			width: 100%;
+			max-height: min(36rem, calc(100dvh - var(--header-height) - 4.5rem));
 			overflow: hidden;
 			padding-left: 0.9rem;
 			border-left: 1px solid var(--line);
 			background: transparent;
-			transform: translateY(-50%);
 		}
 
 		.outline-sidebar > p {
@@ -1162,7 +1155,7 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		}
 
 		.outline-sidebar nav {
-			max-height: calc(var(--outline-height, min(36rem, calc(100dvh - var(--header-height) - 2rem))) - 28px);
+			max-height: calc(min(36rem, calc(100dvh - var(--header-height) - 4.5rem)) - 28px);
 			padding: 0;
 			overflow-x: hidden;
 			overflow-y: auto;

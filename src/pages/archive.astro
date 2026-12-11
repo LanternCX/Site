@@ -132,21 +132,11 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	function positionTray() {
 		if (!tray) return;
 		if (desktop.matches) {
-			const firstMonth = document.querySelector<HTMLElement>('[data-month-group]:not([hidden]) h2');
-			const maxHeight = Math.min(576, innerHeight - (document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0) - 32);
-			const centered = (innerHeight - maxHeight) / 2;
-			const top = Math.max(centered, (firstMonth?.getBoundingClientRect().bottom ?? 0) + 16);
-			tray.style.top = `${top}px`;
-			tray.style.transform = 'none';
-			const bottom = Math.min(innerHeight, footer?.getBoundingClientRect().top ?? innerHeight) - 16;
-			tray.style.setProperty('--category-height', `${Math.max(0, Math.min(maxHeight, bottom - top))}px`);
+			tray.style.removeProperty('--footer-offset');
 			return;
 		}
-		tray.style.removeProperty('top');
-		tray.style.removeProperty('transform');
-		tray.style.removeProperty('--category-height');
 		if (footer) tray.style.setProperty('--footer-offset', `${Math.max(0, innerHeight - footer.getBoundingClientRect().top)}px`);
-	};
+	}
 	addEventListener('scroll', positionTray, { passive: true });
 	addEventListener('resize', positionTray);
 	positionTray();
@@ -192,27 +182,31 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	}
 
 	.archive-layout {
-		display: block;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 11.5rem;
+		gap: 3rem;
+		align-items: start;
 	}
 
 	.archive-timeline {
-		max-width: 44rem;
+		grid-column: 1;
+		grid-row: 1;
+		max-width: none;
 	}
 
 	.archive-sidebar {
-		position: fixed;
-		top: 50%;
-		right: auto;
-		left: calc(50% - min(50%, 480px) + var(--page-gutter) + 46rem);
+		grid-column: 2;
+		grid-row: 1;
+		position: sticky;
+		top: calc(var(--header-height) + 2rem);
 		z-index: 30;
-		width: 11.5rem;
+		width: 100%;
 		padding-left: 0.9rem;
 		border-left: 1px solid var(--line);
-		transform: translateY(-50%);
 	}
 
 	.archive-sidebar details {
-		max-height: var(--category-height, min(36rem, calc(100dvh - var(--header-height) - 2rem)));
+		max-height: min(36rem, calc(100dvh - var(--header-height) - 4rem));
 		overflow: hidden;
 		background: transparent;
 	}
@@ -261,7 +255,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 
 	.category-filters {
 		display: grid;
-		max-height: calc(var(--category-height, min(36rem, calc(100dvh - var(--header-height) - 2rem))) - 36px);
+		max-height: calc(min(36rem, calc(100dvh - var(--header-height) - 4rem)) - 36px);
 		padding: 0;
 		overflow-x: hidden;
 		overflow-y: auto;
@@ -410,7 +404,12 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	}
 
 	@media (max-width: 1099px) {
+		.archive-layout {
+			display: block;
+		}
+
 		.archive-sidebar {
+			position: fixed;
 			top: auto;
 			right: 0;
 			bottom: calc(max(1rem, env(safe-area-inset-bottom)) + var(--footer-offset, 0px));
