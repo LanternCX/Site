@@ -1,6 +1,6 @@
 <section class="comments" aria-label="评论">
 	<div class="comments-loader" role="status">
-		<span class="comments-loader-dot" aria-hidden="true"></span>
+		<span class="comments-loader-image" aria-hidden="true"></span>
 		<span>正在加载评论…</span>
 	</div>
 	<div class="giscus"></div>
@@ -74,33 +74,24 @@
 		z-index: 1;
 		inset: 0;
 		display: flex;
-		gap: 0.6rem;
+		flex-direction: column;
+		gap: 1rem;
 		align-items: center;
 		justify-content: center;
 		color: var(--muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		pointer-events: none;
 		transition: opacity 150ms ease;
 	}
 
-	.comments-loader-dot {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: var(--accent);
-		animation: comments-pulse 1.4s ease-in-out infinite;
+	.comments-loader-image {
+		width: 48px;
+		height: 48px;
+		background: center / contain no-repeat url('https://github.githubassets.com/images/mona-loading-default.gif');
 	}
 
-	@keyframes comments-pulse {
-		0%,
-		100% {
-			opacity: 0.25;
-			transform: scale(0.85);
-		}
-		50% {
-			opacity: 1;
-			transform: scale(1);
-		}
+	:global(html[data-theme='dark']) .comments-loader-image {
+		background-image: url('https://github.githubassets.com/images/mona-loading-dark.gif');
 	}
 
 	.comments-loaded .comments-loader {
@@ -112,9 +103,8 @@
 			transition: none;
 		}
 
-		.comments-loader-dot {
-			animation: none;
-			opacity: 0.6;
+		.comments-loader-image {
+			display: none;
 		}
 	}
 </style>
