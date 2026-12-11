@@ -21,12 +21,13 @@ interface Props {
 	category: string;
 	categoryName: string;
 	contentHeading?: string;
+	readingMinutes?: number;
 	headings?: MarkdownHeading[];
 	previous?: ArticleLink;
 	next?: ArticleLink;
 }
 
-const { title, description, pubDate, updatedDate, category, categoryName, contentHeading, headings = [], previous, next } = Astro.props;
+const { title, description, pubDate, updatedDate, category, categoryName, contentHeading, readingMinutes, headings = [], previous, next } = Astro.props;
 const duplicateContentTitle = contentHeading === title;
 const outline = outlineItems(headings, duplicateContentTitle ? title : undefined);
 ---
@@ -45,9 +46,16 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 						<h1>{title}</h1>
 						{description && <p class="article-description">{description}</p>}
 						<p class="article-meta">
-							<span class="article-category">{categoryName}</span>
+							{
+								category === 'pages' ? (
+									<span class="article-category">{categoryName}</span>
+								) : (
+									<a class="article-category" href={`/archive/?category=${encodeURIComponent(category)}`}>{categoryName}</a>
+								)
+							}
 							<span>发布于 <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time></span>
 							{updatedDate && <span>更新于 <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time></span>}
+							{readingMinutes && <span>约 {readingMinutes} 分钟</span>}
 						</p>
 					</header>
 					<div class="prose">
