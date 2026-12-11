@@ -1,7 +1,7 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
-import { categoryLabel, categoryOf, firstHeading } from '../../utils/content.mjs';
+import { categoryLabel, categoryOf, firstHeading, readingTime } from '../../utils/content.mjs';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog');
@@ -33,6 +33,7 @@ const { Content, headings } = await render(post);
 	category={categoryOf(post.id, post.filePath)}
 	categoryName={categoryLabel(post.id, post.filePath)}
 	contentHeading={firstHeading(post.body)}
+	readingMinutes={readingTime(post.body)}
 	previous={previous ? { id: previous.id, title: previous.data.title } : undefined}
 	next={next ? { id: next.id, title: next.data.title } : undefined}
 	{headings}

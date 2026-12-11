@@ -90,6 +90,22 @@ export const excerpt = (body, maxLength = 110) => {
 	return characters.length > end ? `${characters.slice(0, end).join('').trimEnd()}…` : plain;
 };
 
+export const readingTime = (body) => {
+	const cleaned = (body ?? '')
+		.replace(/^---[\s\S]*?---\s*/, '')
+		.replace(/<!--[\s\S]*?-->/g, ' ')
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+		.replace(/[`#*_~>]/g, ' ');
+	const cjk = (cleaned.match(/[\u3400-\u9fff\uf900-\ufaff]/g) ?? []).length;
+	const latin = cleaned
+		.replace(/[\u3400-\u9fff\uf900-\ufaff]/g, ' ')
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean).length;
+	return Math.max(1, Math.round(cjk / 400 + latin / 200));
+};
+
 export const isArticle = (id) =>
 	!id.startsWith('pages/') &&
 	!id.endsWith('/readme') &&

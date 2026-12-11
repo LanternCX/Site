@@ -9,6 +9,7 @@ import {
 	paginationItems,
 	partitionHomePosts,
 	permalinkIndex,
+	readingTime,
 } from '../src/utils/content.mjs';
 
 test('article IDs follow their vault-relative paths', () => {
@@ -84,4 +85,12 @@ test('pinned posts partition cleanly from chronological posts by explicit rank t
 	const allPinned = partitionHomePosts([{ id: 'only', data: { pubDate: new Date('2026-01-01'), pinned: true } }]);
 	assert.equal(allPinned.pinned.length, 1);
 	assert.equal(allPinned.regular.length, 0);
+});
+
+test('readingTime estimates minutes for Chinese, English, and mixed content', () => {
+	assert.equal(readingTime(''), 1);
+	assert.equal(readingTime('短文测试'), 1);
+	assert.equal(readingTime('中'.repeat(1200)), 3);
+	assert.equal(readingTime('word '.repeat(600)), 3);
+	assert.equal(readingTime(`${'中'.repeat(400)} ${'word '.repeat(200)}`), 2);
 });

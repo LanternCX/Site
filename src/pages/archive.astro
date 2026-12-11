@@ -94,23 +94,32 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	const panel = document.querySelector<HTMLDetailsElement>('[data-category-panel]');
 	const currentCategory = document.querySelector<HTMLElement>('[data-current-category]');
 	const footer = document.querySelector<HTMLElement>('.site-footer');
-	const applyFilter = (category: string) => {
-		filters.forEach((button) => (button.ariaPressed = String(button.dataset.categoryFilter === category)));
-		entries.forEach((entry) => (entry.hidden = category !== 'all' && entry.dataset.category !== category));
+	const validCategories = new Set(filters.map((button) => button.dataset.categoryFilter ?? 'all'));
+	const applyFilter = (category: string, syncUrl = false) => {
+		const nextCategory = validCategories.has(category) ? category : 'all';
+		filters.forEach((button) => (button.ariaPressed = String(button.dataset.categoryFilter === nextCategory)));
+		entries.forEach((entry) => (entry.hidden = nextCategory !== 'all' && entry.dataset.category !== nextCategory));
 		groups.forEach((group) => (group.hidden = !group.querySelector('[data-category]:not([hidden])')));
-		const label = filters.find((button) => button.dataset.categoryFilter === category)?.dataset.categoryLabel ?? 'All';
+		const label = filters.find((button) => button.dataset.categoryFilter === nextCategory)?.dataset.categoryLabel ?? 'All';
 		if (currentCategory) currentCategory.textContent = label;
 		if (panel) panel.querySelector('summary')?.setAttribute('aria-label', `分类筛选，当前：${label}`);
+		if (syncUrl) {
+			const url = new URL(location.href);
+			if (nextCategory === 'all') url.searchParams.delete('category');
+			else url.searchParams.set('category', nextCategory);
+			history.replaceState(null, '', url);
+		}
 	};
 	const desktop = matchMedia('(min-width: 1100px)');
 	filters.forEach((button) =>
 		button.addEventListener('click', () => {
-			applyFilter(button.dataset.categoryFilter ?? 'all');
+			applyFilter(button.dataset.categoryFilter ?? 'all', true);
 			positionTray();
 			if (!desktop.matches && panel) panel.open = false;
 		}),
 	);
-	applyFilter('all');
+	const initialCategory = new URLSearchParams(location.search).get('category') ?? 'all';
+	applyFilter(initialCategory);
 	const syncPanel = ({ matches }: MediaQueryList | MediaQueryListEvent) => {
 		if (panel) panel.open = matches;
 		requestAnimationFrame(positionTray);

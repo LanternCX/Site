@@ -211,6 +211,11 @@ summary {
 	color: var(--accent);
 	font-family: var(--font-mono);
 	font-size: 0.78rem;
+	text-decoration: none;
+}
+
+a.article-category:hover {
+	text-decoration: underline;
 }
 
 .prose {
