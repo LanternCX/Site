@@ -151,6 +151,10 @@ const friends = page.data.friends ?? [];
 		border-radius: 6px;
 		color: var(--text);
 		text-decoration: none;
+		transition:
+			border-color 140ms ease,
+			background-color 140ms ease,
+			transform 140ms ease;
 	}
 
 	.friend:hover strong,
@@ -163,6 +167,15 @@ const friends = page.data.friends ?? [];
 	.friend:hover,
 	.friend:focus-visible {
 		border-color: var(--accent);
+		transform: translateY(-1px);
+	}
+
+	.friend:active {
+		transform: scale(0.99);
+	}
+
+	.friend:hover .visit {
+		transform: translate(2px, -2px);
 	}
 
 	.friend img {
@@ -199,6 +212,9 @@ const friends = page.data.friends ?? [];
 		stroke-linecap: square;
 		stroke-linejoin: miter;
 		stroke-width: 1.75;
+		transition:
+			color 140ms ease,
+			transform 140ms ease;
 	}
 
 	@media (max-width: 720px) {
