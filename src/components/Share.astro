@@ -1,0 +1,658 @@
+---
+import type { shareData } from '../utils/share';
+interface Props { article: ReturnType<typeof shareData> }
+const { article } = Astro.props;
+---
+<div class="article-share" data-article={JSON.stringify(article)} hidden>
+	<a class="share-trigger" href={article.source} target="_blank" rel="noopener" title="在 GitHub 查看 Markdown 原文">
+		<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M14 5h5v5M10 14 19 5" />
+			<path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4" />
+		</svg>
+		<span>查看原文</span>
+	</a>
+	<details class="share-menu">
+		<summary class="share-trigger">
+			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" />
+				<path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+			</svg>
+			<span>分享</span>
+			<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+		</summary>
+		<div class="panel">
+			<button type="button" data-action="link">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93" />
+					<path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07" />
+				</svg>
+				<span>复制链接</span>
+			</button>
+			<button type="button" data-action="cite" title="复制 Markdown 引用">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M9 11H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6a4 4 0 0 1-4 4" />
+					<path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6a4 4 0 0 1-4 4" />
+				</svg>
+				<span>复制引用</span>
+				<span class="hint" aria-hidden="true">MD</span>
+			</button>
+			<button type="button" data-action="full" title="复制文章 Markdown 全文">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M9 8h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+					<path d="M16 8V6a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h2" />
+				</svg>
+				<span>复制全文</span>
+				<span class="hint" aria-hidden="true">MD</span>
+			</button>
+			<hr class="panel-divider" />
+			<button type="button" data-action="card" title="生成分享图片">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<rect x="4" y="4" width="16" height="16" rx="2" />
+					<circle cx="9" cy="9" r="1.5" />
+					<path d="m20 15-4.5-4.5L6 20" />
+				</svg>
+				<span>分享图片</span>
+			</button>
+			<button type="button" data-action="system" hidden>
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" />
+					<path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+				</svg>
+				<span>系统分享</span>
+			</button>
+		</div>
+	</details>
+	<div class="selection" hidden>
+		<button type="button" class="trigger" aria-expanded="false" aria-controls="selection-actions" aria-label="分享选中文字">
+			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" />
+				<path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+			</svg>
+			<span>分享</span>
+			<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+		</button>
+		<div class="panel" id="selection-actions" role="group" aria-label="选区操作" hidden>
+			<button type="button" data-action="link">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93" />
+					<path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07" />
+				</svg>
+				<span>复制链接</span>
+			</button>
+			<button type="button" data-action="cite" title="复制 Markdown 引用">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M9 11H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6a4 4 0 0 1-4 4" />
+					<path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6a4 4 0 0 1-4 4" />
+				</svg>
+				<span>复制引用</span>
+				<span class="hint" aria-hidden="true">MD</span>
+			</button>
+			<button type="button" data-action="card">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<rect x="4" y="4" width="16" height="16" rx="2" />
+					<circle cx="9" cy="9" r="1.5" />
+					<path d="m20 15-4.5-4.5L6 20" />
+				</svg>
+				<span>分享图片</span>
+			</button>
+		</div>
+	</div>
+	<dialog class="share-dialog" aria-labelledby="share-dialog-title">
+		<header class="dialog-header">
+			<h2 id="share-dialog-title">分享图片</h2>
+			<button type="button" class="dialog-close" data-action="close" aria-label="关闭">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+			</button>
+		</header>
+		<div class="card-stage">
+			<canvas></canvas>
+		</div>
+		<footer class="dialog-footer">
+			<button type="button" class="dialog-action" data-action="save" title="保存 PNG 图片">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5" />
+					<path d="M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2" />
+				</svg>
+				<span>保存图片</span>
+			</button>
+			<button type="button" class="dialog-action" data-action="send" hidden>
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" />
+					<path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+				</svg>
+				<span>系统分享</span>
+			</button>
+			<button type="button" class="dialog-action primary" data-action="copy">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M9 8h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+					<path d="M16 8V6a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h2" />
+				</svg>
+				<span>复制图片</span>
+			</button>
+		</footer>
+	</dialog>
+	<div class="notice" role="status" popover="manual"></div>
+</div>
+
+<style>
+	.article-share {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.35rem;
+		max-width: 720px;
+		margin-top: 2.25rem;
+		font-size: 0.84rem;
+		color: var(--muted);
+	}
+
+	[hidden],
+	.article-share[hidden],
+	.panel button[hidden],
+	.dialog-footer button[hidden] {
+		display: none;
+	}
+
+	.icon,
+	.chevron,
+	.dialog-close svg {
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.icon {
+		width: 15px;
+		height: 15px;
+		stroke-width: 1.75;
+	}
+
+	.chevron {
+		width: 13px;
+		height: 13px;
+		stroke-width: 1.75;
+		opacity: 0.72;
+		transition: transform 140ms ease;
+	}
+
+	.share-menu {
+		position: relative;
+	}
+
+	.share-trigger {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 36px;
+		padding: 0 0.65rem;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		color: var(--muted);
+		text-decoration: none;
+		list-style: none;
+		cursor: pointer;
+		user-select: none;
+	}
+
+	.share-trigger::-webkit-details-marker {
+		display: none;
+	}
+
+	.share-trigger:hover {
+		background: var(--canvas);
+		color: var(--heading);
+	}
+
+	.share-menu[open] > .share-trigger,
+	.share-trigger:focus-visible {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+
+	.share-menu[open] > .share-trigger .chevron {
+		transform: rotate(180deg);
+	}
+
+	.share-menu::details-content {
+		opacity: 0;
+		transition:
+			content-visibility 140ms allow-discrete,
+			opacity 140ms ease;
+	}
+
+	.share-menu[open]::details-content {
+		opacity: 1;
+	}
+
+	.panel {
+		position: absolute;
+		bottom: calc(100% + 6px);
+		right: 0;
+		z-index: 20;
+		display: grid;
+		gap: 0.125rem;
+		width: 10.25rem;
+		max-width: calc(100vw - 1.5rem);
+		padding: 0.35rem;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		background: var(--surface);
+		color: var(--text);
+		box-shadow: var(--shadow);
+	}
+
+	.share-menu .panel {
+		transform: translateY(4px);
+		opacity: 0;
+		transition:
+			transform 140ms ease,
+			opacity 140ms ease;
+	}
+
+	.share-menu[open] .panel {
+		transform: none;
+		opacity: 1;
+	}
+
+	.panel-divider {
+		margin: 0.25rem 0.35rem;
+		border: 0;
+		border-top: 1px solid var(--line);
+	}
+
+	.panel :is(a, button) {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		width: 100%;
+		min-height: 36px;
+		padding: 0.4rem 0.65rem;
+		border: 0;
+		border-radius: 5px;
+		background: transparent;
+		color: var(--text);
+		font-size: 0.85rem;
+		text-align: left;
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+
+	.panel :is(a, button) .icon {
+		color: var(--muted);
+		transition: color 140ms ease;
+	}
+
+	.panel :is(a, button) .hint {
+		margin-left: auto;
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.03em;
+		transition: color 140ms ease;
+	}
+
+	.panel :is(a, button):is(:hover, :focus-visible) {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+
+	.panel :is(a, button):is(:hover, :focus-visible) .icon,
+	.panel :is(a, button):is(:hover, :focus-visible) .hint {
+		color: currentColor;
+	}
+
+	.selection {
+		position: fixed;
+		z-index: 30;
+		font-size: 0.82rem;
+		user-select: none;
+		opacity: 1;
+		transition:
+			opacity 140ms ease,
+			translate 140ms ease,
+			display 140ms allow-discrete;
+	}
+
+	.trigger {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-height: 34px;
+		padding: 0 0.7rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--surface);
+		color: var(--heading);
+		font-weight: 500;
+		box-shadow: var(--shadow);
+		cursor: pointer;
+	}
+
+	.trigger .icon {
+		width: 14px;
+		height: 14px;
+		color: var(--muted);
+		transition: color 140ms ease;
+	}
+
+	.trigger:hover,
+	.trigger:focus-visible,
+	.trigger[aria-expanded='true'] {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.trigger:hover .icon,
+	.trigger:focus-visible .icon,
+	.trigger[aria-expanded='true'] .icon {
+		color: currentColor;
+	}
+
+	.trigger[aria-expanded='true'] .chevron {
+		transform: rotate(180deg);
+	}
+
+	.selection .panel {
+		inset: auto;
+		top: calc(100% + 6px);
+		left: var(--menu-left);
+		transition:
+			opacity 140ms ease,
+			translate 140ms ease,
+			display 140ms allow-discrete;
+	}
+
+	.selection[data-above] .panel {
+		top: auto;
+		bottom: calc(100% + 6px);
+	}
+
+	.selection .panel[hidden],
+	.selection[hidden] {
+		display: none;
+		opacity: 0;
+		pointer-events: none;
+		translate: 0 -4px;
+	}
+
+	.selection[data-above] .panel[hidden] {
+		translate: 0 4px;
+	}
+
+	@starting-style {
+		.selection:not([hidden]) {
+			opacity: 0;
+			translate: 0 4px;
+		}
+		.selection .panel:not([hidden]) {
+			opacity: 0;
+			translate: 0 -4px;
+		}
+		.selection[data-above] .panel:not([hidden]) {
+			translate: 0 4px;
+		}
+	}
+
+	.share-dialog {
+		width: min(26rem, calc(100vw - 2rem));
+		max-width: none;
+		max-height: min(88dvh, 46rem);
+		margin: auto;
+		padding: 0;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		background: var(--surface);
+		color: var(--text);
+		box-shadow: var(--shadow);
+		transform: translateY(0.5rem) scale(0.98);
+		opacity: 0;
+		transition:
+			display 140ms allow-discrete,
+			overlay 140ms allow-discrete,
+			transform 140ms ease,
+			opacity 140ms ease;
+	}
+
+	.share-dialog[open] {
+		display: flex;
+		flex-direction: column;
+		transform: none;
+		opacity: 1;
+	}
+
+	@starting-style {
+		.share-dialog[open] {
+			transform: translateY(0.5rem) scale(0.98);
+			opacity: 0;
+		}
+	}
+
+	.share-dialog::backdrop {
+		background: rgb(0 0 0 / 0%);
+		transition:
+			display 140ms allow-discrete,
+			overlay 140ms allow-discrete,
+			background-color 140ms ease;
+	}
+
+	.share-dialog[open]::backdrop {
+		background: rgb(0 0 0 / 35%);
+	}
+
+	@starting-style {
+		.share-dialog[open]::backdrop {
+			background: rgb(0 0 0 / 0%);
+		}
+	}
+
+	.dialog-header {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.65rem 0.65rem 0.65rem 1.25rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.dialog-header h2 {
+		margin: 0;
+		color: var(--heading);
+		font-size: 0.95rem;
+		font-weight: 600;
+	}
+
+	.dialog-close {
+		display: inline-grid;
+		width: 38px;
+		height: 38px;
+		padding: 0;
+		place-items: center;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		color: var(--muted);
+		cursor: pointer;
+	}
+
+	.dialog-close:hover,
+	.dialog-close:focus-visible {
+		background: var(--canvas);
+		color: var(--heading);
+	}
+
+	.dialog-close svg {
+		width: 18px;
+		height: 18px;
+		stroke-width: 1.75;
+	}
+
+	.card-stage {
+		flex: 1 1 auto;
+		min-height: 0;
+		padding: 1.25rem;
+		overflow-y: auto;
+		background: var(--canvas);
+		scrollbar-color: var(--line) transparent;
+		scrollbar-width: thin;
+	}
+
+	.card-stage::-webkit-scrollbar {
+		width: 6px;
+	}
+
+	.card-stage::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	.card-stage::-webkit-scrollbar-thumb {
+		border-radius: 999px;
+		background: var(--line);
+	}
+
+	.card-stage canvas {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		box-shadow: var(--shadow);
+	}
+
+	.dialog-footer {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.5rem;
+		padding: 0.75rem 1.25rem;
+		border-top: 1px solid var(--line);
+		background: var(--surface);
+	}
+
+	.dialog-action {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		min-width: 6.5rem;
+		min-height: 36px;
+		padding: 0 0.85rem;
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		background: var(--surface);
+		color: var(--text);
+		font-size: 0.84rem;
+		font-weight: 500;
+		cursor: pointer;
+		white-space: nowrap;
+	}
+
+	.dialog-action:hover,
+	.dialog-action:focus-visible {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.dialog-action.primary {
+		border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+
+	.dialog-action.primary:hover,
+	.dialog-action.primary:focus-visible {
+		border-color: var(--accent);
+	}
+
+	.notice {
+		position: fixed;
+		inset: auto 0 max(4.25rem, calc(env(safe-area-inset-bottom) + 3.75rem));
+		width: max-content;
+		max-width: calc(100vw - 2rem);
+		margin: auto;
+		padding: 0.45rem 1rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--surface);
+		color: var(--heading);
+		font-size: 0.84rem;
+		font-weight: 500;
+		box-shadow: var(--shadow);
+		opacity: 0;
+		translate: 0 6px;
+		transition:
+			display 140ms allow-discrete,
+			overlay 140ms allow-discrete,
+			opacity 140ms ease,
+			translate 140ms ease;
+	}
+
+	.notice:popover-open {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	@starting-style {
+		.notice:popover-open {
+			opacity: 0;
+			translate: 0 6px;
+		}
+	}
+
+	@media (pointer: coarse) {
+		.share-trigger,
+		.panel :is(a, button),
+		.trigger,
+		.dialog-close,
+		.dialog-action {
+			min-height: 44px;
+		}
+
+		.dialog-close {
+			width: 44px;
+			height: 44px;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.card-stage {
+			padding: 1rem;
+		}
+
+		.dialog-footer {
+			padding: 0.75rem 1rem;
+		}
+
+		.dialog-action {
+			flex: 1;
+			padding: 0 0.65rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.selection,
+		.selection .panel,
+		.trigger,
+		.chevron,
+		.share-menu::details-content,
+		.share-menu .panel,
+		.share-dialog,
+		.share-dialog::backdrop,
+		.notice {
+			transition: none;
+		}
+	}
+
+	:global(body:has(.article-share dialog[open])) {
+		overflow: hidden;
+	}
+
+	:global(::highlight(shared-quote)) {
+		background-color: color-mix(in srgb, var(--accent) 27%, transparent);
+	}
+</style>
