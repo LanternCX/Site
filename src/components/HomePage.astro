@@ -322,16 +322,24 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 	}
 
 	.post-copy a {
+		display: inline-block;
 		color: var(--heading);
 		font-size: 1.08rem;
 		font-weight: 600;
 		line-height: 1.45;
 		text-decoration: none;
+		transition:
+			color 140ms ease,
+			transform 140ms ease;
 	}
 
 	.post-list li:hover .post-copy a,
 	.post-copy a:focus-visible {
 		color: var(--accent);
+	}
+
+	.post-list li:hover .post-copy a {
+		transform: translateX(2px);
 	}
 
 	.post-copy a::after {
@@ -354,6 +362,7 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 	.topic {
 		text-align: right;
 		white-space: nowrap;
+		transition: color 140ms ease;
 	}
 
 	.post-list li:hover .topic {
@@ -380,12 +389,21 @@ const pageUrl = (page: number) => page === 1 ? '/' : `/page/${page}/`;
 		font-family: var(--font-mono);
 		font-size: 0.88rem;
 		text-decoration: none;
+		transition:
+			color 140ms ease,
+			background-color 140ms ease,
+			transform 100ms ease;
 	}
 
 	.pagination-page:hover,
 	.pagination-arrow:hover {
 		color: var(--heading);
 		background: var(--canvas);
+	}
+
+	.pagination-page:active,
+	.pagination-arrow:active {
+		transform: scale(0.94);
 	}
 
 	.pagination-page[aria-current='page'] {
