@@ -112,18 +112,35 @@ const nav = [
 			(button) => (button.ariaLabel = `当前为${themeLabels[mode]}主题，切换至${themeLabels[next]}主题`),
 		);
 	};
+	let themeTransitionTimer: ReturnType<typeof setTimeout>;
 	themeButtons.forEach((button) => {
 		button.addEventListener('click', () => {
 			const mode = themeModes[(themeModes.indexOf(root.dataset.themeMode ?? 'auto') + 1) % themeModes.length];
+			const prevTheme = root.dataset.theme;
 			const theme =
 				mode === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
-			root.dataset.themeMode = mode;
-			root.dataset.theme = theme;
-			root.style.colorScheme = theme;
-			try {
-				localStorage.setItem('theme', mode);
-			} catch {}
-			syncThemeButtons();
+			const commitTheme = () => {
+				root.dataset.themeMode = mode;
+				root.dataset.theme = theme;
+				root.style.colorScheme = theme;
+				try {
+					localStorage.setItem('theme', mode);
+				} catch {}
+				syncThemeButtons();
+			};
+			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			if (reduceMotion || theme === prevTheme) {
+				commitTheme();
+			} else if ('startViewTransition' in document) {
+				document.startViewTransition(commitTheme);
+			} else {
+				clearTimeout(themeTransitionTimer);
+				root.dataset.themeTransitioning = 'true';
+				commitTheme();
+				themeTransitionTimer = setTimeout(() => {
+					delete root.dataset.themeTransitioning;
+				}, 180);
+			}
 		});
 	});
 	syncThemeButtons();
@@ -301,10 +318,19 @@ const nav = [
 		background: transparent;
 		color: var(--muted);
 		cursor: pointer;
+		transition:
+			color 140ms ease,
+			background-color 140ms ease,
+			transform 100ms ease;
 	}
 
 	.icon-button:hover {
+		background: var(--canvas);
 		color: var(--heading);
+	}
+
+	.icon-button:active {
+		transform: scale(0.92);
 	}
 
 	.icon-button svg {
@@ -439,7 +465,21 @@ const nav = [
 	}
 
 	.search-dialog::backdrop {
+		background: rgb(0 0 0 / 0%);
+		transition:
+			display 140ms allow-discrete,
+			overlay 140ms allow-discrete,
+			background-color 140ms ease;
+	}
+
+	.search-dialog[open]::backdrop {
 		background: rgb(0 0 0 / 35%);
+	}
+
+	@starting-style {
+		.search-dialog[open]::backdrop {
+			background: rgb(0 0 0 / 0%);
+		}
 	}
 
 	.search-bar {
