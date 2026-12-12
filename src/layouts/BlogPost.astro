@@ -555,11 +555,22 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		font-weight: 600;
 		line-height: 1.45;
 		text-wrap: balance;
+		transition:
+			color 140ms ease,
+			transform 140ms ease;
 	}
 
 	.article-navigation .nav-link:hover .nav-title,
 	.article-navigation .nav-link:focus-visible .nav-title {
 		color: var(--accent);
+	}
+
+	.article-navigation .previous:hover .nav-title {
+		transform: translateX(-2px);
+	}
+
+	.article-navigation .next:hover .nav-title {
+		transform: translateX(2px);
 	}
 
 	.duplicate-content-title :global(.prose > h2:first-of-type) {
@@ -602,6 +613,15 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		color: var(--muted);
 		cursor: pointer;
 		opacity: 0;
+		transition:
+			color 140ms ease,
+			border-color 140ms ease,
+			opacity 140ms ease,
+			transform 100ms ease;
+	}
+
+	:global(.code-copy:active) {
+		transform: scale(0.92);
 	}
 
 	:global(.code-copy::before) {
@@ -891,11 +911,19 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		color: var(--text);
 		cursor: pointer;
 		transform: translateX(50%);
+		transition:
+			border-color 140ms ease,
+			color 140ms ease,
+			transform 100ms ease;
 	}
 
 	.outline-island:hover {
 		border-color: var(--accent);
 		color: var(--accent);
+	}
+
+	.outline-island:active {
+		transform: translateX(50%) scale(0.96);
 	}
 
 	.outline-island svg,
@@ -953,6 +981,13 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		background: var(--surface);
 		color: var(--text);
 		box-shadow: var(--shadow);
+		transform: translateY(0.5rem) scale(0.98);
+		opacity: 0;
+		transition:
+			display 140ms allow-discrete,
+			overlay 140ms allow-discrete,
+			transform 140ms ease,
+			opacity 140ms ease;
 	}
 
 	.outline-sidebar {
@@ -960,11 +995,33 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	}
 
 	.outline-dialog[open] {
-		animation: outline-enter 160ms ease-out;
+		transform: none;
+		opacity: 1;
+	}
+
+	@starting-style {
+		.outline-dialog[open] {
+			transform: translateY(0.5rem) scale(0.98);
+			opacity: 0;
+		}
 	}
 
 	.outline-dialog::backdrop {
+		background: rgb(0 0 0 / 0%);
+		transition:
+			display 140ms allow-discrete,
+			overlay 140ms allow-discrete,
+			background-color 140ms ease;
+	}
+
+	.outline-dialog[open]::backdrop {
 		background: rgb(0 0 0 / 35%);
+	}
+
+	@starting-style {
+		.outline-dialog[open]::backdrop {
+			background: rgb(0 0 0 / 0%);
+		}
 	}
 
 	.outline-header {
@@ -1072,13 +1129,6 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 		overflow: hidden;
 	}
 
-	@keyframes outline-enter {
-		from {
-			transform: translateY(0.75rem) scale(0.98);
-			opacity: 0;
-		}
-	}
-
 	@media (max-width: 720px) {
 		.article-navigation {
 			grid-template-columns: 1fr;
@@ -1168,6 +1218,13 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 			padding: 0.28rem 0.25rem 0.28rem 0;
 			font-size: 0.8rem;
 			line-height: 1.4;
+			transition:
+				color 140ms ease,
+				transform 140ms ease;
+		}
+
+		.outline-sidebar a:hover {
+			transform: translateX(2px);
 		}
 
 		.outline-sidebar li[data-depth='2'] a {
