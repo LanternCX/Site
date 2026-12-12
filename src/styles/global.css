@@ -70,6 +70,14 @@
 	}
 }
 
+html[data-theme-transitioning],
+html[data-theme-transitioning] * {
+	transition:
+		background-color 160ms ease,
+		border-color 160ms ease,
+		color 160ms ease !important;
+}
+
 [hidden] {
 	display: none !important;
 }
@@ -580,7 +588,9 @@ details.callout[open]::details-content {
 	*,
 	*::before,
 	*::after,
-	*::details-content {
+	*::details-content,
+	::view-transition-old(root),
+	::view-transition-new(root) {
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
