@@ -95,6 +95,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 	const entries = [...document.querySelectorAll<HTMLElement>('[data-category]')];
 	const groups = [...document.querySelectorAll<HTMLElement>('[data-month-group]')];
 	const totalCount = document.querySelector<HTMLElement>('[data-total-count]');
+	const timeline = document.querySelector<HTMLElement>('.archive-timeline');
 	const tray = document.querySelector<HTMLElement>('.archive-sidebar');
 	const panel = document.querySelector<HTMLDetailsElement>('[data-category-panel]');
 	const currentCategory = document.querySelector<HTMLElement>('[data-current-category]');
@@ -121,6 +122,11 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		if (currentCategory) currentCategory.textContent = label;
 		if (panel) panel.querySelector('summary')?.setAttribute('aria-label', `分类筛选，当前：${label}`);
 		if (syncUrl) {
+			if (timeline) {
+				timeline.classList.remove('is-switching');
+				void timeline.offsetWidth;
+				timeline.classList.add('is-switching');
+			}
 			const url = new URL(location.href);
 			if (nextCategory === 'all') url.searchParams.delete('category');
 			else url.searchParams.set('category', nextCategory);
@@ -306,6 +312,14 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		cursor: pointer;
 		font-size: 0.82rem;
 		text-align: left;
+		transition:
+			color 140ms ease,
+			background-color 140ms ease,
+			transform 100ms ease;
+	}
+
+	.category-filters button:active {
+		transform: scale(0.97);
 	}
 
 	.category-filters button:hover,
@@ -357,6 +371,17 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		list-style: none;
 	}
 
+	.archive-timeline.is-switching {
+		animation: archive-fade 160ms ease-out;
+	}
+
+	@keyframes archive-fade {
+		from {
+			opacity: 0.45;
+			transform: translateY(3px);
+		}
+	}
+
 	.month-group li {
 		position: relative;
 		display: grid;
@@ -366,6 +391,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		margin-inline: -0.65rem;
 		padding: 0.48rem 0.65rem;
 		border-radius: 6px;
+		transition: background-color 140ms ease;
 	}
 
 	.month-group li:hover {
@@ -378,6 +404,7 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		font-family: var(--font-mono);
 		font-size: 0.78rem;
 		font-variant-numeric: tabular-nums;
+		transition: color 140ms ease;
 	}
 
 	.month-group li > span {
@@ -399,11 +426,18 @@ const months = Map.groupBy(posts, ({ data }) => data.pubDate.toISOString().slice
 		font-weight: 500;
 		line-height: 1.5;
 		text-decoration: none;
+		transition:
+			color 140ms ease,
+			transform 140ms ease;
 	}
 
 	.month-group li:hover .archive-title,
 	.archive-title:focus-visible {
 		color: var(--accent);
+	}
+
+	.month-group li:hover .archive-title {
+		transform: translateX(2px);
 	}
 
 	.archive-title::after {
