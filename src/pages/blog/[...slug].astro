@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { shareData } from '../../utils/share';
 import { categoryLabel, categoryOf, firstHeading, readingTime } from '../../utils/content.mjs';
 
 export async function getStaticPaths() {
@@ -30,6 +31,7 @@ const { Content, headings } = await render(post);
 
 <BlogPost
 	{...post.data}
+	share={shareData(post, Astro.site!)}
 	category={categoryOf(post.id, post.filePath)}
 	categoryName={categoryLabel(post.id, post.filePath)}
 	contentHeading={firstHeading(post.body)}
