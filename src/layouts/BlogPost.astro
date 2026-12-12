@@ -5,6 +5,8 @@ import BaseHead from '../components/BaseHead.astro';
 import Comments from '../components/Comments.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import type { shareData } from '../utils/share';
+import Share from '../components/Share.astro';
 import { SITE_TITLE } from '../consts';
 import { formatDate, outlineItems } from '../utils/content.mjs';
 
@@ -14,6 +16,7 @@ interface ArticleLink {
 }
 
 interface Props {
+	share?: ReturnType<typeof shareData>;
 	title: string;
 	description?: string;
 	pubDate: Date;
@@ -29,13 +32,14 @@ interface Props {
 
 const { title, description, pubDate, updatedDate, category, categoryName, contentHeading, readingMinutes, headings = [], previous, next } = Astro.props;
 const duplicateContentTitle = contentHeading === title;
+const { share } = Astro.props;
 const outline = outlineItems(headings, duplicateContentTitle ? title : undefined);
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={`${title} · ${SITE_TITLE}`} description={description ?? title} keywords={[category, categoryName]} />
+		<BaseHead title={`${title} · ${SITE_TITLE}`} description={description ?? share?.description ?? title} keywords={[category, categoryName]} image={share?.image} />
 	</head>
 	<body>
 		<div class="site-shell">
@@ -61,6 +65,7 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 					<div class="prose">
 						<slot />
 					</div>
+					{share && <Share article={share} />}
 					{
 						(previous || next) && (
 							<nav class="article-navigation" aria-label="文章导航">
@@ -110,6 +115,20 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 				</div>
 				<p class="image-viewer-counter" aria-live="polite" data-image-viewer-counter></p>
 				<form method="dialog">
+					{share && <>
+						<button type="button" data-photo-copy aria-label="复制图片" title="复制图片">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M9 8h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+								<path d="M16 8V6a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h2" />
+							</svg>
+						</button>
+						<button type="button" data-photo-share aria-label="分享图片" title="分享图片">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" />
+								<path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+							</svg>
+						</button>
+					</>}
 					<button type="button" aria-label="关闭图片查看器" data-image-viewer-close>
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
 					</button>
@@ -175,6 +194,8 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 </html>
 
 <script>
+	import { setupSharing } from '../components/share';
+
 	const opener = document.querySelector<HTMLButtonElement>('[data-outline-open]');
 	const dialog = document.querySelector<HTMLDialogElement>('[data-outline-dialog]');
 	const ancestors = document.querySelector<HTMLElement>('[data-outline-ancestors]');
@@ -197,7 +218,11 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	const resetZoom = imageViewer?.querySelector<HTMLButtonElement>('[data-image-viewer-reset]');
 	const articleImages = [...document.querySelectorAll<HTMLImageElement>('.prose img:not([src^="data:"])')];
 	const codeBlocks = [...document.querySelectorAll<HTMLElement>('.prose pre')];
-	const sections = dialogLinks.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+	const sections = dialogLinks.length
+		? dialogLinks.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+		: [...document.querySelectorAll<HTMLElement>('.prose :is(h2,h3,h4)[id]')].filter(heading => heading.offsetHeight);
+	const share = document.querySelector<HTMLElement>('.article-share');
+	if (share) setupSharing(share, sections);
 	const footer = document.querySelector<HTMLElement>('.site-footer');
 	let positions: number[] = [];
 	let frame = 0;
@@ -264,7 +289,11 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 			if (ancestors) ancestors.textContent = parts.join(' › ');
 			if (opener) opener.title = dialogLinks[index]?.dataset.path ?? '';
 			if (opener && footer) opener.style.setProperty('--footer-offset', `${Math.max(0, innerHeight - footer.getBoundingClientRect().top)}px`);
-			if (index !== currentIndex) sidebar?.querySelector<HTMLAnchorElement>('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+			if (index !== currentIndex) {
+				sections[currentIndex]?.removeAttribute('data-current');
+				sections[index]?.setAttribute('data-current', '');
+				sidebar?.querySelector<HTMLAnchorElement>('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+			}
 			currentIndex = index;
 		});
 	};
@@ -517,6 +546,65 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 <style>
 	.article-page :global(.comments) {
 		max-width: 720px;
+	}
+
+	:global(.article-share:not([hidden])) + .article-navigation {
+		margin-top: 1rem;
+	}
+
+	:global(.prose a.section-share) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		min-height: 44px;
+		margin-block: -1rem;
+		margin-left: 0.15rem;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--muted);
+		font: 0.95rem var(--font-mono);
+		text-decoration: none;
+		vertical-align: middle;
+		cursor: pointer;
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			opacity 140ms ease,
+			color 140ms ease;
+	}
+
+	:global(.section-share::before) {
+		content: '#';
+	}
+
+	:global(.section-share[data-feedback]::before) {
+		content: attr(data-feedback);
+	}
+
+	:global(.prose .section-share:focus-visible),
+	:global(.prose .section-share[data-feedback]) {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	@media (hover: hover) {
+		:global(.prose :is(h2,h3,h4):hover .section-share) {
+			opacity: 1;
+			pointer-events: auto;
+		}
+	}
+
+	@media (hover: none) {
+		:global(.prose [data-current] .section-share) {
+			opacity: 1;
+			pointer-events: auto;
+		}
+	}
+
+	:global(.prose .section-share:is(:hover, :focus-visible, [data-feedback])) {
+		color: var(--accent);
 	}
 
 	.article-navigation {
@@ -792,6 +880,8 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 	}
 
 	.image-viewer form {
+		display: flex;
+		gap: 0.5rem;
 		position: fixed;
 		top: max(1rem, env(safe-area-inset-top));
 		right: max(1rem, env(safe-area-inset-right));
@@ -820,6 +910,8 @@ const outline = outlineItems(headings, duplicateContentTitle ? title : undefined
 			color 140ms ease,
 			opacity 140ms ease;
 	}
+
+	.image-viewer button[hidden] { display: none; }
 
 	.image-viewer button:not(:disabled):hover {
 		border-color: var(--accent);
