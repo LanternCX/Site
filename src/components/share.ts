@@ -1,9 +1,8 @@
 import type { shareData } from '../utils/share';
-import { citation } from '../utils/quote.mjs';
 import { setupSelection } from './selection';
 
 function png(canvas: HTMLCanvasElement) {
-	return new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject()));
+	return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject())));
 }
 
 function imageCanvas(source: HTMLImageElement) {
@@ -27,100 +26,177 @@ export function setupSharing(container: HTMLElement, sections: (HTMLElement | nu
 	const article: ReturnType<typeof shareData> = JSON.parse(container.dataset.article!);
 	const { title, url } = article;
 	const toolbar = container.querySelector<HTMLElement>('.selection')!;
-	const selection = setupSelection(document.querySelector('.prose')!, toolbar, url);
-	const preview = container.querySelector('dialog')!;
-	const canvas = preview.querySelector('canvas')!;
+	const dialog = container.querySelector<HTMLDialogElement>('.share-dialog')!;
+	const canvas = dialog.querySelector('canvas')!;
 	const notice = container.querySelector<HTMLElement>('.notice')!;
-	const menus = [...container.querySelectorAll('details')];
 	const system = typeof navigator.share === 'function';
 	const canCopy = !!navigator.clipboard?.write && !!window.ClipboardItem;
 	const action = (name: string) => container.querySelector<HTMLButtonElement>('[data-action="' + name + '"]')!;
+	let activeQuote: ReturnType<typeof selection>;
+
+	async function openShareDialog(quote?: ReturnType<typeof selection>) {
+		activeQuote = quote;
+		dialog.dataset.mode = quote ? 'quote' : 'article';
+		toolbar.hidden = true;
+		const { drawCard } = await import('./share-card');
+		await drawCard(
+			canvas,
+			article,
+			quote ? { text: quote.text, href: quote.href, before: quote.before, after: quote.after } : undefined,
+		);
+		if (!dialog.open) dialog.showModal();
+		dialog.querySelector<HTMLElement>('.card-stage')?.scrollTo(0, 0);
+	}
+
+	const selection = setupSelection(document.querySelector('.prose')!, toolbar, url, {
+		onContextMenu: () => {
+			const quote = selection();
+			if (quote) void openShareDialog(quote);
+		},
+		onCopy: () => notify('已复制内容'),
+	});
+
 	container.hidden = false;
-	action('system').hidden = !system;
-	const files = system && navigator.canShare?.({ files: [new File([], 'image.png', { type: 'image/png' })] });
+	const files = !!(system && navigator.canShare?.({ files: [new File([], 'image.png', { type: 'image/png' })] }));
 	action('send').hidden = !files;
-	action('copy').hidden = !canCopy;
-	let timer: ReturnType<typeof setTimeout>;
+
+	let noticeTimer: ReturnType<typeof setTimeout>;
 	function notify(text: string) {
-		clearTimeout(timer);
+		clearTimeout(noticeTimer);
 		notice.textContent = text;
 		notice.showPopover();
-		timer = setTimeout(() => notice.hidePopover(), 1800);
+		noticeTimer = setTimeout(() => notice.hidePopover(), 1800);
 	}
 
-	function closeMenus(except?: Element | null) {
-		for (const menu of menus) if (menu !== except) menu.open = false;
+	const doneTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+	function flashDone(button: HTMLElement) {
+		clearTimeout(doneTimers.get(button));
+		button.dataset.done = 'true';
+		doneTimers.set(
+			button,
+			setTimeout(() => {
+				delete button.dataset.done;
+			}, 1800),
+		);
 	}
-	document.addEventListener('click', event => closeMenus((event.target as Element).closest('details')));
-	document.addEventListener('keydown', event => {
-		if (event.key === 'Escape') {
-			menus.find(menu => menu.open)?.querySelector('summary')?.focus();
-			closeMenus();
-		}
-	});
-	container.addEventListener('focusout', event => {
-		if (event.relatedTarget instanceof Element) closeMenus(event.relatedTarget.closest('details'));
-	});
-	preview.onclick = event => {
-		if (event.target !== preview) return;
-		const r = preview.getBoundingClientRect();
-		if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) preview.close();
+
+	dialog.onclick = (event) => {
+		if (event.target !== dialog) return;
+		const r = dialog.getBoundingClientRect();
+		if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
 	};
+	dialog.addEventListener('close', () => {
+		if (activeQuote) getSelection()?.removeAllRanges();
+	});
 
-	async function copyText(value: string | Promise<string>) {
-		if (typeof value === 'string') await navigator.clipboard.writeText(value);
-		else if (canCopy) {
-			const blob = value.then(text => new Blob([text], { type: 'text/plain' }));
-			await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
-		} else await navigator.clipboard.writeText(await value);
-		notify('已复制');
+	function fallbackCopyText(text: string) {
+		const host = (document.querySelector('dialog[open]') as HTMLElement | null) ?? document.body;
+		const area = document.createElement('textarea');
+		area.value = text;
+		area.setAttribute('readonly', '');
+		area.style.position = 'fixed';
+		area.style.opacity = '0';
+		area.style.pointerEvents = 'none';
+		host.append(area);
+		area.select();
+		const ok = document.execCommand('copy');
+		area.remove();
+		if (!ok) throw new Error('copy failed');
 	}
 
-	container.addEventListener('click', async event => {
+	async function writeText(value: string | Promise<string>) {
+		if (typeof value !== 'string' && canCopy) {
+			try {
+				const blob = value.then((text) => new Blob([text], { type: 'text/plain' }));
+				await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+				return;
+			} catch {
+				// Fall through to writeText / execCommand fallback
+			}
+		}
+		const text = await value;
+		try {
+			await navigator.clipboard.writeText(text);
+		} catch {
+			fallbackCopyText(text);
+		}
+	}
+
+	container.addEventListener('click', async (event) => {
 		const target = (event.target as Element).closest<HTMLElement>('[data-action]');
 		if (!target) return;
-		const selected = toolbar.contains(target);
-		const quote = selected ? selection() : undefined;
-		if (selected && !quote) return;
-		closeMenus();
 		try {
 			switch (target.dataset.action) {
-				case 'link': await copyText(quote?.href ?? url); break;
-				case 'cite': {
-					const text = quote ? import('./quote-markdown').then(({ quoteMarkdown }) =>
-						citation(title, quote.href, quoteMarkdown(quote.fragment, url))) : citation(title, url);
-					await copyText(text);
+				case 'bar-link':
+					await writeText(url);
+					flashDone(target);
+					break;
+				case 'article-open':
+					await openShareDialog();
+					break;
+				case 'quote-open': {
+					const quote = selection();
+					if (!quote) return;
+					await openShareDialog(quote);
+					break;
+				}
+				case 'modal-link':
+					await writeText(activeQuote?.href ?? url);
+					flashDone(target);
+					break;
+				case 'quote-text':
+					if (!activeQuote) return;
+					await writeText(activeQuote.text);
+					flashDone(target);
+					break;
+				case 'quote-md': {
+					if (!activeQuote) return;
+					const clone = activeQuote.fragment.cloneNode(true) as DocumentFragment;
+					const text = import('./quote-markdown').then(({ quoteMarkdown }) => quoteMarkdown(clone, url));
+					await writeText(text);
+					flashDone(target);
 					break;
 				}
 				case 'full':
-					await copyText(fetch(article.markdown).then(response => {
-						if (!response.ok || response.headers.get('content-type')?.includes('text/html')) throw new Error();
-						return response.text();
-					}));
+					await writeText(
+						fetch(article.markdown).then((response) => {
+							if (!response.ok || response.headers.get('content-type')?.includes('text/html')) throw new Error();
+							return response.text();
+						}),
+					);
+					flashDone(target);
 					break;
-				case 'system': await navigator.share({ title, url }); break;
-				case 'card': {
-					const { drawCard } = await import('./share-card');
-					await drawCard(canvas, article, quote?.text);
-					preview.showModal();
-					preview.querySelector<HTMLElement>('.card-stage')?.scrollTo(0, 0);
+				case 'close':
+					dialog.close();
 					break;
-				}
-				case 'close': preview.close(); break;
-				case 'copy': await copyImage(canvas); notify('图片已复制'); break;
-				case 'save': {
+				case 'image': {
+					const doneLabel = target.querySelector<HTMLElement>('.done-label');
+					if (canCopy) {
+						try {
+							await copyImage(canvas);
+							if (doneLabel) doneLabel.textContent = '已复制';
+							flashDone(target);
+							break;
+						} catch {
+							// Fall back to saving PNG if clipboard image write is blocked
+						}
+					}
 					const link = document.createElement('a');
 					link.download = title + '.png';
 					link.href = canvas.toDataURL();
 					link.click();
+					if (doneLabel) doneLabel.textContent = '已保存';
+					flashDone(target);
 					break;
 				}
-				case 'send': await sendImage(canvas, title); break;
+				case 'send':
+					await sendImage(canvas, title);
+					break;
 			}
-			if (quote) getSelection()?.removeAllRanges();
 		} catch (error) {
 			if (error instanceof DOMException && error.name === 'AbortError') return;
-			notify(error instanceof Error && error.message.startsWith('选文') ? error.message : '操作失败，请检查浏览器权限后重试');
+			console.error('[share]', error);
+			notify(error instanceof Error && error.message.startsWith('选文') ? error.message : '操作失败，请重试');
 		}
 	});
 
@@ -129,19 +205,25 @@ export function setupSharing(container: HTMLElement, sections: (HTMLElement | nu
 	const send = document.querySelector<HTMLButtonElement>('[data-photo-share]')!;
 	copy.hidden = !canCopy;
 	copy.onclick = async () => {
-		try { await copyImage(imageCanvas(photo)); notify('图片已复制'); }
-		catch { notify('复制失败，请长按或右键保存图片'); }
+		try {
+			await copyImage(imageCanvas(photo));
+			notify('图片已复制');
+		} catch {
+			notify('复制失败，请长按或右键保存图片');
+		}
 	};
 	if (!system) send.title = '复制图片链接';
 	send.setAttribute('aria-label', send.title);
 	send.onclick = async () => {
 		const image = new URL(photo.src);
-		const href = image.origin === location.origin && !import.meta.env.DEV
-			? new URL(image.pathname, url).href : image.href;
+		const href = image.origin === location.origin && !import.meta.env.DEV ? new URL(image.pathname, url).href : image.href;
 		try {
 			if (files && image.origin === location.origin) await sendImage(imageCanvas(photo), photo.alt || title);
 			else if (system) await navigator.share({ title: photo.alt || title, url: href });
-			else await copyText(href);
+			else {
+				await writeText(href);
+				notify('已复制图片链接');
+			}
 		} catch (error) {
 			if (!(error instanceof DOMException && error.name === 'AbortError')) notify('图片分享失败');
 		}
@@ -155,7 +237,7 @@ export function setupSharing(container: HTMLElement, sections: (HTMLElement | nu
 		link.title = '复制章节链接';
 		link.setAttribute('aria-label', link.title);
 		let restore: ReturnType<typeof setTimeout>;
-		link.onclick = async event => {
+		link.onclick = async (event) => {
 			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 			event.preventDefault();
 			clearTimeout(restore);
