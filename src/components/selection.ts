@@ -1,44 +1,36 @@
 import { locateQuote, quoteHash } from '../utils/quote.mjs';
 
-export function setupSelection(prose: HTMLElement, toolbar: HTMLElement, url: string) {
+interface SelectionHooks {
+	onContextMenu?: () => void;
+	onCopy?: (text: string) => void;
+}
+
+export function setupSelection(prose: HTMLElement, toolbar: HTMLElement, url: string, hooks: SelectionHooks = {}) {
 	let selected: Range | undefined;
 	let dragging = false;
-	const trigger = toolbar.querySelector('button')!;
-	const menu = toolbar.querySelector<HTMLElement>('.panel')!;
-	function expand(open: boolean) {
-		trigger.setAttribute('aria-expanded', String(open));
-		menu.hidden = !open;
-		if (open) position();
-	}
+	const coarse = matchMedia('(pointer: coarse)');
+
 	function dismiss() {
-		expand(false);
 		toolbar.hidden = true;
 		selected = undefined;
 	}
+
 	function position() {
 		if (!selected) return;
 		const rect = selected.getBoundingClientRect();
-		toolbar.hidden = rect.bottom < 60 || rect.top > innerHeight;
-		if (toolbar.hidden) {
-			expand(false);
-			return;
-		}
+		const visible = rect.bottom >= 60 && rect.top <= innerHeight;
+		toolbar.hidden = !visible;
+		if (!visible || coarse.matches) return;
+
 		const { offsetWidth: width, offsetHeight: height } = toolbar;
 		const center = (rect.left + rect.right) / 2;
-		const clampLeft = (w: number) => Math.max(8, Math.min(innerWidth - w - 8, center - w / 2));
-		const left = clampLeft(width);
-		const below = matchMedia('(pointer: coarse)').matches && rect.bottom + height + 32 < innerHeight;
-		const above = !below && rect.top > height + 72;
-		const top = Math.min(innerHeight - height - 12, above ? rect.top - height - 8 : rect.bottom + 12);
-		if (!menu.hidden) {
-			const fitsAbove = top > menu.offsetHeight + 68;
-			const fitsBelow = top + height + menu.offsetHeight + 12 < innerHeight;
-			toolbar.toggleAttribute('data-above', fitsAbove && (above || !fitsBelow));
-			toolbar.style.setProperty('--menu-left', clampLeft(menu.offsetWidth) - left + 'px');
-		}
+		const left = Math.max(8, Math.min(innerWidth - width - 8, center - width / 2));
+		const above = rect.top > height + 72;
+		const top = Math.min(innerHeight - height - 12, above ? rect.top - height - 10 : rect.bottom + 10);
 		toolbar.style.left = left + 'px';
 		toolbar.style.top = top + 'px';
 	}
+
 	function update() {
 		const selection = getSelection();
 		if (dragging || toolbar.contains(document.activeElement)) return;
@@ -50,16 +42,9 @@ export function setupSelection(prose: HTMLElement, toolbar: HTMLElement, url: st
 		selected = range.cloneRange();
 		position();
 	}
-	toolbar.onmousedown = event => event.preventDefault();
-	trigger.onclick = event => {
-		const opening = menu.hidden;
-		expand(opening);
-		if (opening && event.detail === 0) menu.querySelector('button')?.focus({ preventScroll: true });
-	};
-	toolbar.addEventListener('focusout', event => {
-		if (event.relatedTarget instanceof Node && !toolbar.contains(event.relatedTarget)) expand(false);
-	});
-	document.addEventListener('pointerdown', event => {
+
+	toolbar.onmousedown = (event) => event.preventDefault();
+	document.addEventListener('pointerdown', (event) => {
 		if (toolbar.contains(event.target as Node)) return;
 		dragging = true;
 		dismiss();
@@ -72,13 +57,27 @@ export function setupSelection(prose: HTMLElement, toolbar: HTMLElement, url: st
 		});
 	}
 	document.addEventListener('selectionchange', update);
-	document.addEventListener('keydown', event => {
-		if (event.key !== 'Escape' || toolbar.hidden) return;
-		if (menu.hidden) dismiss();
-		else {
-			if (menu.contains(document.activeElement)) trigger.focus({ preventScroll: true });
-			expand(false);
-		}
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && !toolbar.hidden) dismiss();
+	});
+	prose.addEventListener('contextmenu', (event) => {
+		const selection = getSelection();
+		const range = selection?.rangeCount ? selection.getRangeAt(0) : undefined;
+		if (!range || !prose.contains(range.commonAncestorContainer) || !range.toString().trim()) return;
+		event.preventDefault();
+		selected = range.cloneRange();
+		hooks.onContextMenu?.();
+	});
+	prose.addEventListener('copy', (event) => {
+		const selection = getSelection();
+		const range = selection?.rangeCount ? selection.getRangeAt(0) : undefined;
+		if (!range || !prose.contains(range.commonAncestorContainer)) return;
+		const text = selection?.toString();
+		if (!text?.trim() || !event.clipboardData) return;
+		event.preventDefault();
+		event.clipboardData.setData('text/plain', text);
+		dismiss();
+		hooks.onCopy?.(text);
 	});
 	addEventListener('scroll', position, { passive: true });
 	addEventListener('resize', position);
@@ -113,13 +112,35 @@ export function setupSelection(prose: HTMLElement, toolbar: HTMLElement, url: st
 	if (document.readyState === 'complete') restore();
 	else addEventListener('load', restore, { once: true });
 
+	function visibleText(range: Range) {
+		const frag = range.cloneContents();
+		frag.querySelectorAll('.katex-mathml, button, .section-share').forEach((el) => el.remove());
+		return frag.textContent ?? '';
+	}
+
 	return () => {
 		if (!selected) return;
-		expand(false);
 		const before = document.createRange();
 		before.selectNodeContents(prose);
 		before.setEnd(selected.startContainer, selected.startOffset);
 		const href = url + quoteHash(selected.toString(), before.toString().length);
+
+		const after = document.createRange();
+		after.selectNodeContents(prose);
+		after.setStart(selected.endContainer, selected.endOffset);
+
+		const contextBefore = visibleText(before)
+			.split(/\r?\n/)
+			.map((s) => s.trim())
+			.filter(Boolean)
+			.pop()
+			?.slice(-80) ?? '';
+		const contextAfter = visibleText(after)
+			.split(/\r?\n/)
+			.map((s) => s.trim())
+			.filter(Boolean)[0]
+			?.slice(0, 80) ?? '';
+
 		const fragment = selected.cloneContents();
 		// cloneContents omits the common ancestor, including inline formatting and code fences.
 		let parent = selected.commonAncestorContainer;
@@ -130,6 +151,12 @@ export function setupSelection(prose: HTMLElement, toolbar: HTMLElement, url: st
 			fragment.append(wrapper);
 			parent = parent.parentElement!;
 		}
-		return { href, fragment, text: getSelection()?.toString().trim() || selected.toString().trim() };
+		return {
+			href,
+			fragment,
+			text: visibleText(selected).trim() || selected.toString().trim(),
+			before: contextBefore,
+			after: contextAfter,
+		};
 	};
 }
